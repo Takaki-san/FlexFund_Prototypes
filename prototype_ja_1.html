@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>フィットネスアプリ — ローファイ プロトタイプ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* -------- tokens -------- */
+:root {
+  --paper: #F4F1EA;
+  --paper-2: #ECE7DC;
+  --ink: #1B1815;
+  --ink-soft: #5C544C;
+  --ink-mute: #9B9388;
+  --line: #C9C2B2;
+  --line-soft: #DBD4C3;
+  --wire: #B0A99A;
+  --wire-fill: #E5E0D2;
+  --surface: #FFFFFF;
+
+  /* persona accents */
+  --accent: #3F3A33;          /* default neutral graphite */
+  --accent-soft: #E6E1D5;
+  --anna:   #DE7333;
+  --anna-s: #F5E1CE;
+  --priya:  #2F5BE0;
+  --priya-s:#DEE6FA;
+  --marcus: #2E8A52;
+  --marcus-s:#D9ECDE;
+}
+body { --accent: var(--marcus); --accent-soft: var(--marcus-s); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(0,0,0,0.02) 0, transparent 60%),
+    radial-gradient(circle at 80% 90%, rgba(0,0,0,0.02) 0, transparent 60%);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+::selection { background: var(--accent); color: white; }
+
+/* -------- lab shell -------- */
+.lab { max-width: 1380px; margin: 0 auto; padding: 32px 28px 80px; }
+.lab-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line);
+}
+.lab-header h1 {
+  font-family: 'Caveat', cursive;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lab-header h1 em { color: var(--accent); font-style: normal; }
+.lab-header .hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.lab-header kbd {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 1080px) { .stage { grid-template-columns: 1fr; } }
+
+/* -------- sidebars -------- */
+.panel {
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  position: sticky;
+  top: 24px;
+}
+.panel h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-mute);
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.panel + .panel { margin-top: 16px; }
+
+.screen-list { list-style: none; counter-reset: s; }
+.screen-list li {
+  counter-increment: s;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  display: flex;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  transition: background 0.15s, color 0.15s;
+}
+.screen-list li::before {
+  content: counter(s, decimal-leading-zero);
+  color: var(--ink-mute);
+  flex-shrink: 0;
+}
+.screen-list li:hover { background: var(--paper-2); color: var(--ink); }
+.screen-list li.active { background: var(--accent-soft); color: var(--accent); }
+
+/* -------- phone -------- */
+.phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.phone-nav {
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.phone-nav button {
+  font-family: inherit; font-size: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: border-color 0.15s, background 0.15s;
+}
+.phone-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.phone-nav .counter {
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.phone {
+  width: 375px;
+  height: 760px;
+  background: var(--surface);
+  border: 8px solid #1F1B17;
+  border-radius: 44px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px -16px rgba(28, 22, 18, 0.25),
+    0 8px 16px -8px rgba(28, 22, 18, 0.15),
+    inset 0 0 0 2px #FFFFFF;
+}
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 24px;
+  background: #1F1B17;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  z-index: 50;
+}
+.phone .screens { position: absolute; inset: 0; }
+
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--surface);
+  animation: fadeIn 0.22s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.status-bar {
+  height: 32px;
+  padding: 8px 24px 0;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.status-bar .right { display: flex; gap: 6px; align-items: center; }
+.status-bar .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+.status-bar .batt {
+  width: 22px; height: 11px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  position: relative;
+}
+.status-bar .batt::after {
+  content: '';
+  position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 5px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.scr-content {
+  flex: 1;
+  padding: 16px 20px 12px;
+  overflow-y: auto;
+}
+
+.tab-bar {
+  height: 64px;
+  border-top: 1px dashed var(--line);
+  background: var(--paper);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 8px 0 0;
+  flex-shrink: 0;
+}
+.tab-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.tab-item .ico {
+  width: 22px; height: 22px;
+  border: 1.5px dashed var(--ink-mute);
+  border-radius: 6px;
+  display: inline-block;
+}
+.tab-item.active { color: var(--accent); }
+.tab-item.active .ico { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
+
+/* -------- wireframe primitives -------- */
+.wf-h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
+.wf-h2 { font-size: 16px; font-weight: 600; margin: 18px 0 8px; }
+.wf-h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+.wf-greeting {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.wf-line { background: var(--wire-fill); height: 8px; border-radius: 2px; margin: 4px 0; }
+.wf-line.short { width: 55%; }
+.wf-line.med   { width: 75%; }
+
+.card {
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.card.filled { background: var(--paper); }
+.card.accent { border-color: var(--accent); background: var(--accent-soft); }
+.card .meta-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.card .title { font-size: 15px; font-weight: 600; }
+.card .sub { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+.box {
+  background: var(--wire-fill);
+  border: 1px dashed var(--wire);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-mute);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  position: relative;
+  overflow: hidden;
+}
+.box.video::after {
+  content: '▶';
+  font-size: 36px;
+  position: absolute;
+  color: rgba(0,0,0,0.2);
+}
+.box-pattern {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 8px,
+    rgba(0,0,0,0.04) 8px,
+    rgba(0,0,0,0.04) 9px
+  );
+}
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.chip:hover { border-color: var(--ink-soft); color: var(--ink); }
+.chip.on, .chip.active { background: var(--accent); color: white; border-color: var(--accent); border-style: solid; }
+
+.btn {
+  display: inline-flex; justify-content: center; align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-outline { background: transparent; color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink-soft); border-color: transparent; }
+
+.progress-bar {
+  height: 8px;
+  background: var(--paper-2);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.toggle {
+  width: 36px; height: 22px;
+  background: var(--paper-2);
+  border-radius: 11px;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--line);
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--line);
+  transition: left 0.18s;
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle.on::after { left: 16px; border-color: var(--accent); }
+
+.kv {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.kv:first-child { border-top: none; }
+.kv .k { color: var(--ink-soft); }
+.kv .v { font-weight: 600; }
+
+.crumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+.crumb .back {
+  width: 26px; height: 26px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.crumb .back:hover { border-color: var(--accent); color: var(--accent); }
+
+.exercise {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+.exercise:first-child { border-top: none; }
+.exercise .n {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.exercise .name { font-weight: 500; }
+.exercise .回 { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-mute); }
+
+/* gauge for recovery */
+.gauge {
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background:
+    conic-gradient(var(--accent) 0 78%, var(--paper-2) 78% 100%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 8px auto 16px;
+  position: relative;
+}
+.gauge::before {
+  content: '';
+  position: absolute;
+  width: 140px; height: 140px;
+  background: var(--surface);
+  border-radius: 50%;
+  border: 1px dashed var(--line);
+}
+.gauge .pct {
+  position: relative; z-index: 2;
+  text-align: center;
+}
+.gauge .pct b { font-size: 36px; font-weight: 600; display: block; line-height: 1; }
+.gauge .pct small { font-size: 11px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* sketch chart placeholder */
+.chart {
+  height: 120px;
+  background:
+    linear-gradient(to top, rgba(0,0,0,0.03), transparent),
+    var(--wire-fill);
+  border: 1px dashed var(--wire);
+  border-radius: 10px;
+  position: relative;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart .star {
+  position: absolute;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/* notes panel right side */
+.notes-panel { padding: 22px; }
+.notes-panel .step {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-mute);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.notes-panel h2 {
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.notes-panel p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+.notes-panel h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-mute);
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.notes-panel ul { list-style: none; }
+.notes-panel li {
+  font-size: 12.5px;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 4px 0;
+}
+.notes-panel li small { color: var(--ink-mute); display: block; margin-top: 2px; font-size: 11px; }
+
+.lo-fi-stamp {
+  position: fixed;
+  top: 24px; right: 24px;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: var(--accent);
+  border: 1.5px dashed var(--accent);
+  padding: 4px 12px;
+  border-radius: 18px;
+  transform: rotate(-3deg);
+  opacity: 0.7;
+  pointer-events: none;
+  background: var(--surface);
+  z-index: 200;
+}
+
+/* -------- annotation toggle button -------- */
+.ann-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  margin-right: 12px;
+  transition: all 0.15s;
+}
+.ann-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.ann-btn.on {
+  background: #FFF1B3;
+  color: #2A2520;
+  border-style: solid;
+  border-color: rgba(0,0,0,0.2);
+}
+
+/* -------- phone stage with side callouts -------- */
+.phone-stage {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+}
+.quotes-col {
+  width: 230px;
+  flex-shrink: 0;
+  position: relative;
+  height: 760px;
+}
+body.no-annotations .quotes-col { display: none; }
+
+.callout {
+  background: #FFF1B3;
+  padding: 14px 16px 12px;
+  border-radius: 3px;
+  position: absolute;
+  width: 230px;
+  box-shadow:
+    2px 3px 10px -1px rgba(28, 22, 18, 0.14),
+    inset 0 -6px 12px -8px rgba(0, 0, 0, 0.04);
+  color: #2A2520;
+  transition: transform 0.25s, box-shadow 0.25s, top 0.35s ease;
+}
+.callout.left  { right: 0; }
+.callout.right { left: 0; }
+.callout:hover {
+  transform: scale(1.02) rotate(0) !important;
+  box-shadow:
+    4px 6px 18px -2px rgba(28, 22, 18, 0.2),
+    inset 0 -6px 12px -8px rgba(0, 0, 0, 0.04);
+  z-index: 5;
+}
+.quotes-left  .callout:nth-child(3n)   { background: #FFE4B0; transform: rotate(1.1deg); }
+.quotes-left  .callout:nth-child(3n+1) { background: #FFF1B3; transform: rotate(-0.9deg); }
+.quotes-left  .callout:nth-child(3n+2) { background: #FCE8C5; transform: rotate(0.5deg); }
+.quotes-right .callout:nth-child(3n)   { background: #FCE8C5; transform: rotate(-1deg); }
+.quotes-right .callout:nth-child(3n+1) { background: #FFF1B3; transform: rotate(0.8deg); }
+.quotes-right .callout:nth-child(3n+2) { background: #FFE4B0; transform: rotate(-0.4deg); }
+
+.callout .quote {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 500;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.callout .quote::before { content: '\201C'; opacity: 0.45; margin-right: 1px; }
+.callout .quote::after  { content: '\201D'; opacity: 0.45; margin-left: 1px; }
+.callout .who {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(0, 0, 0, 0.55);
+  font-weight: 600;
+}
+.callout .anchor {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.6);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.18);
+  font-style: italic;
+}
+.callout .arrow {
+  position: absolute;
+  top: 14px;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.callout.left  .arrow { right: -16px; }
+.callout.right .arrow { left: -16px; }
+
+@media (max-width: 1280px) {
+  .quotes-col { width: 200px; }
+  .callout { width: 200px; }
+}
+
+@media (max-width: 1080px) {
+  .panel { position: static; }
+  .phone-wrap { order: -1; margin: 0 auto; }
+  .stage { gap: 20px; }
+  .lo-fi-stamp { display: none; }
+  .phone-stage { flex-direction: column; align-items: center; }
+  .quotes-col { width: 100%; max-width: 375px; height: auto; min-height: 0; }
+  .callout {
+    width: 100%;
+    max-width: 100%;
+    transform: none !important;
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    margin-top: 10px;
+  }
+  .callout .arrow { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="lo-fi-stamp">ローファイ v0.1</div>
+
+<div class="lab">
+  <header class="lab-header">
+    <h1>フィットネスアプリ — <em>ローファイ</em> プロトタイプ</h1>
+    <div class="hint">
+      <button id="annotationsBtn" class="ann-btn on">引用 · オン</button>
+      <span><kbd>←</kbd> <kbd>→</kbd> で移動</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- Left controls -->
+    <div>
+      <section class="panel">
+        <h3>画面 · 11</h3>
+        <ol class="screen-list" id="screenList">
+          <li data-target="1" class="active">ウェルカム</li>
+          <li data-target="2">クイックスタート</li>
+          <li data-target="3">ホーム</li>
+          <li data-target="4">ワークアウト選択</li>
+          <li data-target="5">ワークアウト詳細</li>
+          <li data-target="6">ワークアウト中</li>
+          <li data-target="7">食事ログ</li>
+          <li data-target="8">進捗（段階別）</li>
+          <li data-target="9">リカバリー</li>
+          <li data-target="10">通知</li>
+          <li data-target="11">連携</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- Phone -->
+    <div class="phone-wrap">
+      <div class="phone-nav">
+        <button id="prevBtn">← 前へ</button>
+        <span class="counter" id="counter">01 / 11</span>
+        <button id="nextBtn">次へ →</button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="quotes-col quotes-left" id="quotesLeft"></div>
+
+        <div class="phone">
+        <div class="screens">
+
+          <!-- ============ 1. WELCOME ============ -->
+          <div class="screen active" data-id="1">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content" style="display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; text-align:center; padding-top:60px;">
+              <div style="width:72px;height:72px;border:2px dashed var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:42px;color:var(--accent);">f</div>
+              <div class="wf-h1" style="margin-top:8px;">Fitness</div>
+              <div style="color:var(--ink-soft);font-size:13px;max-width:240px;line-height:1.5;">運動・食事・リカバリーを、自分のペースで管理。</div>
+
+              <div style="width:100%;margin-top:32px;display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-primary" data-jump="2">はじめる</button>
+                <button class="btn btn-ghost" data-jump="3">すでにアカウントがある</button>
+              </div>
+              <p style="color:var(--ink-mute);font-size:11px;text-align:center;margin-top:24px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.12em;">v0.1 · プロトタイプ</p>
+            </div>
+          </div>
+
+          <!-- ============ 2. ONBOARDING ============ -->
+          <div class="screen" data-id="2">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="1">‹</span>
+                <span>クイックスタート · ステップ 1 / 2</span>
+              </div>
+              <div class="progress-bar" style="margin-bottom:18px;"><span style="width:50%"></span></div>
+
+              <div class="wf-h1">目標は何ですか？</div>
+              <p style="color:var(--ink-soft);font-size:13px;margin-bottom:18px;">ひとつ選んでください。あとで変更できます。</p>
+
+              <div class="row">
+                <button class="chip on">アクティブを維持</button>
+                <button class="chip">体重を減らす</button>
+                <button class="chip">筋肉をつける</button>
+                <button class="chip">イベントに向けてトレーニング</button>
+                <button class="chip">とりあえず試してみる</button>
+              </div>
+
+              <div class="wf-h3" style="margin-top:24px;">毎日どれくらい時間がありますか？</div>
+              <div class="row">
+                <button class="chip on">10〜15分</button>
+                <button class="chip">25分</button>
+                <button class="chip">45分以上</button>
+                <button class="chip">その日次第</button>
+              </div>
+
+              <div style="margin-top:28px;display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-primary" data-jump="3">続ける →</button>
+                <button class="btn btn-ghost" data-anchor="skip-defaults" data-jump="3">スキップ — デフォルト設定を使う</button>
+              </div>
+
+              <p style="color:var(--ink-mute);font-size:11px;text-align:center;margin-top:14px;font-family:'JetBrains Mono',monospace;">〜90秒で最初のワークアウトへ</p>
+            </div>
+          </div>
+
+          <!-- ============ 3. HOME ============ -->
+          <div class="screen" data-id="3">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div class="wf-greeting">おはよう — プッシュデー</div>
+                  <div style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:var(--ink-mute);">水 · 5月13日</div>
+                </div>
+                <div style="width:38px;height:38px;border-radius:50%;background:var(--accent);color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:600;">M</div>
+              </div>
+
+              <div class="card accent" data-anchor="todays-plan" style="margin-top:18px;cursor:pointer;" data-jump="5">
+                <div class="meta-row"><span>今日のプラン</span><span>60分 · 筋力 + インターバル</span></div>
+                <div class="title">全身 + ゾーン2</div>
+                <div class="sub">5ブロック · 今日のコンディション（78%）に合わせて調整</div>
+                <button class="btn btn-primary" style="margin-top:12px;padding:8px;">ワークアウト開始 →</button>
+              </div>
+
+              <div class="wf-h3">週間進捗</div>
+              <div class="card" data-anchor="weekly-progress">
+                <div class="meta-row"><span>目標</span><span>6回中5回</span></div>
+                <div class="progress-bar" style="margin-top:8px;"><span style="width:83%"></span></div>
+                <div class="sub" style="margin-top:6px;">あと1回で今週のゴール達成！</div>
+              </div>
+
+              <div class="wf-h3">クイックログ</div>
+              <div class="card">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="chip" data-jump="7">＋ いつもの朝食</button>
+                  <button class="chip" data-jump="7">＋ いつもの昼食</button>
+                  <button class="chip" data-jump="7">＋ カスタム</button>
+                </div>
+              </div>
+
+              <div class="wf-h3">ショートカット</div>
+              <div class="row" data-anchor="shortcuts">
+                <button class="chip" data-jump="8">進捗</button>
+                <button class="chip" data-jump="9">リカバリー</button>
+                <button class="chip" data-jump="11">接続ions</button>
+                <button class="chip" data-jump="10">通知</button>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item active" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 4. PICK WORKOUT ============ -->
+          <div class="screen" data-id="4">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="3">‹</span>
+                <span>ワークアウトを探す</span>
+              </div>
+              <div class="wf-h1">どんなワークアウトにする？</div>
+
+              <div class="wf-h3">利用可能な時間</div>
+              <div class="row" data-anchor="time-chips">
+                <button class="chip">10分</button>
+                <button class="chip on">15分</button>
+                <button class="chip">25分</button>
+                <button class="chip">45分以上</button>
+              </div>
+
+              <div class="wf-h3">レベル</div>
+              <div class="row" data-anchor="level-chips">
+                <button class="chip">初心者</button>
+                <button class="chip">中級者</button>
+                <button class="chip on">上級者</button>
+              </div>
+
+              <div class="wf-h3">おすすめ</div>
+              <div class="card" data-jump="5" data-anchor="suggested" style="cursor:pointer;">
+                <div class="meta-row"><span>15分 · 低強度</span><span>★ おすすめ</span></div>
+                <div class="title">クイックHIIT — 体を目覚めさせよう</div>
+                <div class="sub">自重 · 器具不要</div>
+              </div>
+              <div class="card" data-jump="5" style="cursor:pointer;">
+                <div class="meta-row"><span>15分 · core</span><span>保存済み</span></div>
+                <div class="title">15分コアトレ</div>
+                <div class="sub">3セット · プランク中心</div>
+              </div>
+              <div class="card" data-jump="5" style="cursor:pointer;">
+                <div class="meta-row"><span>12分 · モビリティ</span><span></span></div>
+                <div class="title">ストレッチ + 呼吸</div>
+                <div class="sub">休息日向け</div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item active" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 5. WORKOUT DETAIL ============ -->
+          <div class="screen" data-id="5">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="4">‹</span>
+                <span>ワークアウト · 15分</span>
+              </div>
+              <div class="box video box-pattern" data-anchor="preview" style="height:140px;margin-bottom:12px;">プレビュー</div>
+
+              <div class="wf-h1">クイックHIIT</div>
+              <p style="color:var(--ink-soft);font-size:13px;">自重 · 4種目 · 15分 · 低強度</p>
+
+              <div class="wf-h3">種目</div>
+              <div class="card">
+                <div class="exercise"><span class="n">1</span><span class="name">ジャンピングジャック</span><span class="回">3 × 30秒</span></div>
+                <div class="exercise"><span class="n">2</span><span class="name">エアスクワット</span><span class="回">3 × 12回</span></div>
+                <div class="exercise"><span class="n">3</span><span class="name">プッシュアップ</span><span class="回">3 × 8回</span></div>
+                <div class="exercise"><span class="n">4</span><span class="name">プランクホールド</span><span class="回">3 × 30秒</span></div>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:14px;">
+                <button class="btn btn-outline" data-anchor="swap" style="flex:1;">種目を変更</button>
+                <button class="btn btn-primary" style="flex:2;" data-jump="6">開始 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ 6. ACTIVE WORKOUT ============ -->
+          <div class="screen" data-id="6">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content" style="display:flex;flex-direction:column;">
+              <div data-anchor="pause-end" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <button class="chip">⏸ 一時停止</button>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);">4種目中2種目</span>
+                <button class="chip">✕ 終了</button>
+              </div>
+
+              <div class="box video box-pattern" data-anchor="demo-loop" style="height:200px;margin-bottom:12px;">デモループ</div>
+
+              <div style="text-align:center;">
+                <div class="wf-h1">エアスクワット</div>
+                <p style="color:var(--ink-soft);font-size:13px;margin-bottom:14px;">足幅は肩幅 · 胸を張る · ひざはつま先の方向へ</p>
+              </div>
+
+              <div class="card filled" style="text-align:center;">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:0.1em;">セット 1 / 3</div>
+                <div style="font-size:48px;font-weight:600;font-family:'JetBrains Mono',monospace;margin:6px 0;">12 <small style="font-size:14px;color:var(--ink-mute);">回</small></div>
+                <div style="font-size:12px;color:var(--ink-soft);">タップで完了 · 30秒休憩</div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+                <button class="btn btn-primary">完了 — 次のセット</button>
+                <button class="btn btn-ghost">セットをスキップ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ 7. FOOD LOG ============ -->
+          <div class="screen" data-id="7">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="wf-h1" style="margin-bottom:2px;">今日の食事</div>
+              <div data-anchor="calorie" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);">1,240 / 2,200 カロリー</div>
+                <div style="font-size:11px;color:var(--ink-soft);">順調</div>
+              </div>
+              <div class="progress-bar"><span style="width:56%"></span></div>
+
+              <div class="wf-h3">朝食 · 420カロリー</div>
+              <div class="card filled" data-anchor="breakfast">
+                <div class="kv"><span class="k">バナナオートミール</span><span class="v">280</span></div>
+                <div class="kv"><span class="k">ブラックコーヒー</span><span class="v">5</span></div>
+                <div class="kv"><span class="k">ギリシャヨーグルト</span><span class="v">135</span></div>
+                <div style="margin-top:8px;font-family:'Caveat',cursive;color:var(--accent);font-size:16px;">↺ 「いつもの朝食」として保存済み</div>
+              </div>
+
+              <div class="wf-h3">昼食 · 620カロリー</div>
+              <div class="card">
+                <div class="kv"><span class="k">チキンボウル + ライス</span><span class="v">620</span></div>
+                <button class="btn btn-outline" data-anchor="save-lunch" style="margin-top:8px;padding:8px;">＋ 「いつもの昼食」として保存</button>
+              </div>
+
+              <div class="wf-h3">夕食 · 200カロリー記録済み</div>
+              <div class="card">
+                <button class="btn btn-outline" style="padding:8px;">＋ 夕食を記録</button>
+              </div>
+
+              <div class="wf-h3" style="margin-top:18px;">スナック</div>
+              <div class="row">
+                <button class="chip">＋ いつものスナック</button>
+                <button class="chip">＋ カスタム</button>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item active" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 8. PROGRESS ============ -->
+          <div class="screen" data-id="8">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="wf-h1">進捗</div>
+              <div class="row" id="progressToggle" style="margin:12px 0 16px;">
+                <button class="chip" data-view="casual" data-anchor="casual-chip">カジュアルビュー</button>
+                <button class="chip on" data-view="athlete">アスリートビュー</button>
+              </div>
+
+              <!-- カジュアルビュー -->
+              <div id="viewCasual" style="display:none;">
+                <div class="card accent">
+                  <div class="meta-row"><span>今週</span><span>4回中3回 ✓</span></div>
+                  <div class="title">目標まで80%達成</div>
+                  <div class="progress-bar" style="margin-top:8px;"><span style="width:80%"></span></div>
+                </div>
+                <div class="wf-h3">体重推移（8週間）</div>
+                <div class="chart">
+                  <svg viewBox="0 0 300 120" preserveAspectRatio="none">
+                    <polyline fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="0" points="0,40 38,42 76,38 114,50 152,46 190,54 228,52 266,60 300,58"/>
+                  </svg>
+                  <span class="star" style="left:22%;top:22%;">★</span>
+                  <span class="star" style="left:62%;top:35%;">★</span>
+                </div>
+                <div class="card">
+                  <div class="meta-row"><span>ストリーク</span><span>4週間</span></div>
+                  <div class="title">過去最長 — このまま続けよう！</div>
+                </div>
+                <div class="wf-h3">最近のマイルストーン</div>
+                <div class="card">
+                  <div class="kv"><span class="k">初の週4回ワークアウト</span><span class="v">5月6日</span></div>
+                  <div class="kv"><span class="k">2.3kg減</span><span class="v">4月22日</span></div>
+                  <div class="kv"><span class="k">10回ワークアウト記録</span><span class="v">4月14日</span></div>
+                </div>
+              </div>
+
+              <!-- アスリートビュー -->
+              <div id="viewAthlete">
+                <div class="card accent">
+                  <div class="meta-row"><span>トレーニング負荷 · 今週</span><span>↑ +12%</span></div>
+                  <div class="title">8時間30分 · 4セッション</div>
+                  <div class="sub">急性:慢性比 1.2 — グリーンゾーン</div>
+                </div>
+                <div class="wf-h3">トレーニング負荷（直近6週）</div>
+                <div class="chart" data-anchor="training-load">
+                  <svg viewBox="0 0 300 120" preserveAspectRatio="none">
+                    <polyline fill="none" stroke="currentColor" stroke-width="2" points="0,90 50,80 100,65 150,72 200,50 250,38 300,30"/>
+                  </svg>
+                </div>
+                <div class="wf-h3">主要指標</div>
+                <div class="card">
+                  <div class="kv"><span class="k">HRV（7日平均）</span><span class="v">42 ms ↑</span></div>
+                  <div class="kv"><span class="k">安静時心拍数</span><span class="v">52 bpm</span></div>
+                  <div class="kv"><span class="k">VO₂max（推定）</span><span class="v">54</span></div>
+                  <div class="kv"><span class="k">シーズンPR</span><span class="v">3件更新</span></div>
+                </div>
+                <button class="btn btn-outline">コーチ用にCSVでエクスポート</button>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item active" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 9. RECOVERY ============ -->
+          <div class="screen" data-id="9">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="3">‹</span>
+                <span>リカバリー</span>
+              </div>
+
+              <div class="gauge" data-anchor="ring"><div class="pct"><b>78</b><small>準備OK</small></div></div>
+
+              <div class="card" style="text-align:center;">
+                <div class="title">軽めのセッションを推奨</div>
+                <div class="sub">HRVは安定しています。本番は金曜日まで温存しましょう。</div>
+              </div>
+
+              <div class="wf-h3">昨夜</div>
+              <div class="card" data-anchor="last-night">
+                <div class="kv"><span class="k">睡眠</span><span class="v">7時間12分</span></div>
+                <div class="kv"><span class="k">HRV</span><span class="v">42 ms</span></div>
+                <div class="kv"><span class="k">安静時心拍数</span><span class="v">52 bpm</span></div>
+                <div class="kv"><span class="k">筋肉痛 · 自己評価</span><span class="v">3 / 10</span></div>
+              </div>
+
+              <div class="wf-h3">デイリーチェックイン</div>
+              <div class="card filled">
+                <p style="font-size:13px;color:var(--ink-soft);margin-bottom:8px;">今日の体の調子は？</p>
+                <div class="row">
+                  <button class="chip">😴 疲れた</button>
+                  <button class="chip on">🙂 普通</button>
+                  <button class="chip">💪 絶好調</button>
+                </div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item active" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 10. NOTIFICATIONS ============ -->
+          <div class="screen" data-id="10">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="3">‹</span>
+                <span>設定 · 通知</span>
+              </div>
+              <div class="wf-h1">リマインダー</div>
+
+              <div class="card" data-anchor="context-toggle">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div class="title">コンテキスト対応リマインダー</div>
+                    <div class="sub">目標の進捗や休息日に合わせて調整されます。</div>
+                  </div>
+                  <div class="toggle on" data-toggle></div>
+                </div>
+                <div class="card filled" data-anchor="examples" style="margin-top:12px;margin-bottom:0;">
+                  <div style="font-family:'Caveat',cursive;color:var(--accent);font-size:18px;">例：「週間目標まであと10分」</div>
+                  <div style="font-family:'Caveat',cursive;color:var(--accent);font-size:18px;">例：「休息日 — ストレッチはどうですか？」</div>
+                </div>
+              </div>
+
+              <div class="wf-h3">通知するタイミング</div>
+              <div class="row">
+                <button class="chip on">朝</button>
+                <button class="chip">昼</button>
+                <button class="chip on">夜</button>
+              </div>
+
+              <div class="wf-h3">おやすみ時間</div>
+              <div class="card">
+                <div class="kv"><span class="k">開始</span><span class="v">21:00</span></div>
+                <div class="kv"><span class="k">終了</span><span class="v">07:00</span></div>
+              </div>
+
+              <div class="wf-h3">休息日モード</div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div class="title">休息日はワークアウト通知をスキップ</div>
+                    <div class="sub">有効にしている場合、リカバリーのヒントは引き続き送信されます。</div>
+                  </div>
+                  <div class="toggle on" data-toggle></div>
+                </div>
+              </div>
+
+              <div class="wf-h3">通知頻度の上限</div>
+              <div class="card" data-anchor="frequency">
+                <div class="kv"><span class="k">1日の最大回数</span><span class="v">2</span></div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item active" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+          <!-- ============ 11. INTEGRATIONS ============ -->
+          <div class="screen" data-id="11">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="right"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="batt"></span></div>
+            </div>
+            <div class="scr-content">
+              <div class="crumb">
+                <span class="back" data-jump="10">‹</span>
+                <span>設定 · 連携</span>
+              </div>
+              <div class="wf-h1">アプリを連携する</div>
+              <p style="color:var(--ink-soft);font-size:13px;margin-bottom:14px;">ワークアウト・食事・時間ブロックを、すでに使っているアプリから取り込めます。</p>
+
+              <div class="wf-h3">カレンダー</div>
+              <div class="card" data-anchor="gcal">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">Google カレンダー</div>
+                    <div class="sub">ワークアウトの時間をカレンダーに直接ブロック。</div>
+                  </div>
+                  <button class="chip on">接続済み</button>
+                </div>
+              </div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">Outlook</div>
+                    <div class="sub">仕事カレンダーを使っている方はこちら。</div>
+                  </div>
+                  <button class="chip">接続</button>
+                </div>
+              </div>
+
+              <div class="wf-h3">栄養</div>
+              <div class="card" data-anchor="mfp">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">MyFitnessPal</div>
+                    <div class="sub">他アプリで記録済みの食事を取り込めます。</div>
+                  </div>
+                  <button class="chip">接続</button>
+                </div>
+              </div>
+
+              <div class="wf-h3">ワークアウト &amp; ウェアラブル</div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">Strava</div>
+                    <div class="sub">ランニング・ライドを双方向同期。</div>
+                  </div>
+                  <button class="chip">接続</button>
+                </div>
+              </div>
+              <div class="card" data-anchor="watch">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">Apple Watch</div>
+                    <div class="sub" style="color:var(--marcus);font-weight:500;">● 2分前に同期済み</div>
+                  </div>
+                  <button class="chip on">接続済み</button>
+                </div>
+              </div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div class="title">Garmin</div>
+                    <div class="sub">GPS / パワーメーター派の方へ。</div>
+                  </div>
+                  <button class="chip">接続</button>
+                </div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <div class="tab-item" data-jump="3"><span class="ico"></span>ホーム</div>
+              <div class="tab-item" data-jump="4"><span class="ico"></span>ワークアウト</div>
+              <div class="tab-item" data-jump="7"><span class="ico"></span>食事</div>
+              <div class="tab-item" data-jump="8"><span class="ico"></span>進捗</div>
+              <div class="tab-item active" data-jump="10"><span class="ico"></span>プロフィール</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+        <div class="quotes-col quotes-right" id="quotesRight"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- screen state ---------- */
+const screens = Array.from(document.querySelectorAll('.screen'));
+const total = screens.length;
+let current = 1;
+
+/* ---------- notes per screen ---------- */
+const notes = {
+  1: {
+    title: 'ウェルカム',
+    what: 'ペルソナ選択で最初からコンテキストを設定。アクセントカラー・デフォルト時間・指標の深さ・ホームのショートカット順がアプリ全体に反映されます。',
+    solves: [
+      ['セグメント別の最適化', 'フェーズ1 — セグメントによってニーズが異なる'],
+      ['スムーズなスタート', '最初の価値を得る前に15分のセットアップ不要']
+    ]
+  },
+  2: {
+    title: 'クイックスタート',
+    what: '2つの質問、スマートなデフォルト設定、「スキップ — デフォルト設定を使う」の明示的な選択肢。目標：最初のワークアウトまで約90秒以内。',
+    solves: [
+      ['オンボーディングが長すぎる', 'Priya — 「15分もかけてセットアップしたくない」'],
+      ['上書き可能なデフォルト設定', '最初の認知的負荷を軽減']
+    ]
+  },
+  3: {
+    title: 'ホーム（統合）',
+    what: '今日のプラン・週間進捗・クイックログ・ショートカットをひとつのダッシュボードに集約。メニューを掘り返す必要なし。',
+    solves: [
+      ['ごちゃごちゃしたナビゲーション', 'Anna · Priya · ふせん — 「ナビゲーションがごちゃごちゃ」'],
+      ['汎用プラン vs. あなた向け', '今日のカードは目標と時間を考慮'],
+      ['繰り返しのログ入力', 'クイックログチップが「いつもの」ショートカット']
+    ]
+  },
+  4: {
+    title: 'ワークアウト選択',
+    what: '利用可能時間とレベルでフィルタリング — すべてのペルソナが求めていた2軸。候補は最近使用順ではなく適合度順に表示。',
+    solves: [
+      ['ワークアウトの柔軟性がない', 'Priya — 「10〜15分しかない時に対応してくれない」'],
+      ['提案が自分のレベルを無視', 'ふせん — 「ワークアウト提案が実際の体力レベルを無視」'],
+      ['プランが固定的に感じる', 'ふせん — 「トレーニングプランがつまらない」']
+    ]
+  },
+  5: {
+    title: 'ワークアウト詳細',
+    what: '軽量なプレビュー・正確な種目リスト・スワップ機能でワークアウトを自分に合わせられる。開始ボタンは1つ、主要で見逃せないデザイン。',
+    solves: [
+      ['カスタマイズが浅い', '画面を離れずに種目を変更できる'],
+      ['開始前に内容を確認', '何をやるか正確に把握できる']
+    ]
+  },
+  6: {
+    title: 'ワークアウト中',
+    what: '大きなデモループ・現在のセットを前面表示、終了/スキップは見えるがサブ的。ワークアウト中断でもデータを失わない設計。',
+    solves: [
+      ['クラッシュ → データ消失', 'このUIの裏側はローカルファースト設計でセッションを永続化'],
+      ['モバイルデータでの動画が遅い', '軽量デモループ、詳細画面からダウンロード可'],
+      ['一時停止と終了の明確な区別', '2つの別アクション、誤終了なし']
+    ]
+  },
+  7: {
+    title: '食事ログ',
+    what: '「いつもの朝食/昼食/スナック」が中心。SofiaとAnnaが指摘した毎日の再入力の手間を、15回の検索から1タップに短縮。',
+    solves: [
+      ['食事入力が面倒', 'Anna — 「一般的な食品が認識されないことが多い」'],
+      ['毎日同じランチ', 'Sofia — 「毎日似たような昼食なのに毎回最初から入力しなければならない」'],
+      ['カロリーデータへの信頼', 'インラインkv形式で不整合を見つけやすく報告しやすい']
+    ]
+  },
+  8: {
+    title: '進捗（段階別）',
+    what: '1画面、2段階の深さ。カジュアルビューはストリークとマイルストーンを表示。アスリートビューはトレーニング負荷・HRV・PRs・CSVエクスポートを表示。トグルは常に表示 — 隠れた設定なし。',
+    solves: [
+      ['グラフに刺激がない', 'Anna — マイルストーン・ストリーク・前後比較'],
+      ['本格ユーザーには分析が物足りない', 'Marcus — トレーニング負荷・HRV・ACWR・コーチ用CSV'],
+      ['2つのオーディエンス、1つの画面', 'ティアトグルはペルソナがデフォルト、上書き可']
+    ]
+  },
+  9: {
+    title: 'リカバリー',
+    what: 'レディネスリングを見出しに、睡眠+HRV+RPEをその下に、主観的シグナルのクイックチェックイン。追い込むかセーブするかを明示 — 「なんとなく判断」をなくす。',
+    solves: [
+      ['リカバリー機能がない', 'Marcus — 「追い込む・セーブするタイミングを勘で判断してけがのリスクがある」'],
+      ['軽め vs. ハードの処方', 'カードは数値だけでなく明確な推奨を示す']
+    ]
+  },
+  10: {
+    title: '通知',
+    what: 'コンテキスト対応スイッチが見出し。2つの例文で抽象を具体化。おやすみ時間・休息日モード・頻度上限で「全部ミュートしてしまう」問題に対処。',
+    solves: [
+      ['汎用リマインダー', 'Anna · Priya · Sofia — 全員が不満を述べた'],
+      ['通知が多すぎる', 'Priya — 「通知が多すぎてミュートした」'],
+      ['休息日への配慮', 'Sofia — 「休息日を考慮してくれない」']
+    ]
+  },
+  11: {
+    title: '連携',
+    what: 'カレンダー・栄養・ワークアウト・ウェアラブル — ユーザーの意図別にグループ化。同期状態をインラインで表示し、アプリ内データへの信頼を高める。',
+    solves: [
+      ['カレンダー連携がない', 'Priya — 「Google/Outlookカレンダーに時間をブロックできない」'],
+      ['MyFitnessPal / Strava連携なし', 'ふせん — 「連携できないなら意味がない」'],
+      ['ウェアラブルの同期信頼性', '最終同期時刻の表示 + 再試行機能']
+    ]
+  }
+};
+
+/* ---------- verbatim user quotes per screen ---------- */
+const quotes = {
+  2: [
+    { side: 'right', target: 'skip-defaults', q: "15分もかけてセットアップしたくない。", who: 'Priya · 忙しいプロ', a: '「スキップ — デフォルト設定を使う」が存在する理由。' }
+  ],
+  3: [
+    { side: 'left',  target: 'todays-plan',     q: "進捗と日々の統計のどちらをどこで見ればいいか、いつも迷う。", who: 'Anna · カジュアルユーザー', a: 'ひとつに統合されたホーム、メニューをさまよう必要なし。' },
+    { side: 'right', target: 'weekly-progress', q: "保存したワークアウトと進捗統計がどこにあるか分かりにくい。", who: 'Priya · 忙しいプロ', a: '「今日」+ 進捗をひとつの画面に。' },
+    { side: 'left',  target: 'shortcuts',       q: 'ナビゲーションがごちゃごちゃ。メニューに埋もれたものを見つけるのに時間がかかる。', who: 'ふせん · 最優先事項', a: 'ショートカット行でメニューの階層を短縮。' }
+  ],
+  4: [
+    { side: 'left',  target: 'time-chips',  q: "10〜15分しかない時にアプリが対応してくれない。", who: 'Priya · 忙しいプロ', a: '利用可能時間のチップを上部に表示。' },
+    { side: 'right', target: 'level-chips', q: 'ワークアウト提案が自分の体力レベルを無視。完全に汎用的すぎる。', who: 'ふせん · 最優先事項', a: 'レベルチップでリストを並べ替え。' },
+    { side: 'left',  target: 'suggested',   q: 'トレーニングプランがつまらない。', who: 'ふせん · 最優先事項', a: '提案に多様性を持たせる。' }
+  ],
+  5: [
+    { side: 'right', target: 'preview', q: 'エクササイズ動画のクオリティが低く、説明が不明確。', who: 'ふせん · 最優先事項', a: 'すっきりしたプレビュー + 名前付き種目。' },
+    { side: 'left',  target: 'swap',    q: "ワークアウトのカスタマイズが十分でない。種目の柔軟性が必要。", who: 'ふせん · 最優先事項', a: '開始前に「種目を変更」できる。' }
+  ],
+  6: [
+    { side: 'left',  target: 'pause-end', q: 'ワークアウト中にアプリが頻繁にクラッシュ。今週だけで2回データを失った。', who: 'ふせん · 最優先事項', a: 'このUIの裏側にローカルファーストのセッション永続化。' },
+    { side: 'right', target: 'demo-loop', q: 'モバイルデータだとエクササイズ動画がバッファリングする。', who: 'Priya · 忙しいプロ', a: '軽量デモループ + オフラインダウンロード。' }
+  ],
+  7: [
+    { side: 'right', target: 'calorie',    q: '他のアプリと比べてカロリー数が大きく異なる食品がある。', who: 'Anna · カジュアルユーザー', a: '標準化されたエントリー + ユーザー報告フロー。' },
+    { side: 'left',  target: 'breakfast',  q: "食事のログに各食品を個別に検索する必要がある。一般的な食品が認識されないことが多い。", who: 'Anna · カジュアルユーザー', a: '「いつもの朝食」 — ワンタップで再ログ。' },
+    { side: 'right', target: 'save-lunch', q: '毎日似たような昼食を食べているのに、毎回最初から入力しなければならない。繰り返しが多すぎる。', who: 'Sofia · 29歳、マーケティングマネージャー', a: '「いつもの昼食として保存」パターン。' }
+  ],
+  8: [
+    { side: 'left',  target: 'casual-chip',    q: "体重とカロリーのグラフにモチベーションを感じない。", who: 'Anna · カジュアルユーザー', a: 'カジュアルビューでマイルストーン + ストリークを表示。' },
+    { side: 'right', target: 'training-load',  q: "速度・パワー・心拍/ペースゾーン・HRVトレンド・乳酸閾値・ワークロードなどの重要指標が追跡できない。", who: 'Marcus · 大学アスリート', a: 'トレーニング負荷 · HRV · CSVエクスポート。' }
+  ],
+  9: [
+    { side: 'right', target: 'last-night', q: "アプリが睡眠・HRV・筋肉痛・RPEを監視しないので、追い込む・セーブするタイミングを勘で判断してけがのリスクがある。", who: 'Marcus · 大学アスリート', a: 'レディネスリング + 昨夜の指標。' }
+  ],
+  10: [
+    { side: 'left',  target: 'context-toggle', q: "「ワークアウトの時間」という通知だけでコンテキストがなく、役に立たないと感じる。", who: 'Anna · カジュアルユーザー', a: 'コンテキスト対応トグルが見出し。' },
+    { side: 'right', target: 'examples',       q: "「週間目標まであと10分」のような、もっと状況に合ったメッセージがあるといい。", who: 'Sofia · 29歳、マーケティングマネージャー', a: '具体的なメッセージ例を表示。' },
+    { side: 'left',  target: 'frequency',      q: 'リマインダーが多すぎてミュートしてしまう。', who: 'Priya · 忙しいプロ', a: 'おやすみ時間 + 1日の通知頻度の上限。' }
+  ],
+  11: [
+    { side: 'left',  target: 'gcal',  q: "Google/Outlookカレンダーに時間をブロックできない。", who: 'Priya · 忙しいプロ', a: 'Google カレンダー — 最初のコネクタ。' },
+    { side: 'right', target: 'mfp',   q: "MyFitnessPalやStravaと連携しない。意味がない。", who: 'ふせん · 最優先事項', a: 'さらに2つのファーストクラスコネクタ。' },
+    { side: 'left',  target: 'watch', q: 'ウェアラブルのデータ同期が時々うまくいかない。', who: 'ふせん · 最優先事項', a: '最終同期時刻の表示 + 再試行。' }
+  ]
+};
+
+function renderQuotes(n) {
+  const left  = document.getElementById('quotesLeft');
+  const right = document.getElementById('quotesRight');
+  if (!left || !right) return;
+  left.innerHTML  = '';
+  right.innerHTML = '';
+
+  const items = quotes[n] || [];
+  if (items.length === 0) return;
+
+  const activeScreen = document.querySelector('.screen.active');
+  const phoneEl = document.querySelector('.phone');
+  if (!activeScreen || !phoneEl) return;
+
+  const phoneRect = phoneEl.getBoundingClientRect();
+  const created = [];
+
+  items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'callout ' + it.side;
+    div.style.visibility = 'hidden';
+    div.innerHTML =
+      '<div class="quote">' + it.q + '</div>' +
+      '<div class="who">' + it.who + '</div>' +
+      (it.a ? '<div class="anchor">↘ ' + it.a + '</div>' : '') +
+      '<div class="arrow">' + (it.side === 'left' ? '→' : '←') + '</div>';
+    (it.side === 'left' ? left : right).appendChild(div);
+
+    const target = it.target ? activeScreen.querySelector('[data-anchor="' + it.target + '"]') : null;
+    let desired = 0;
+    if (target) {
+      const r = target.getBoundingClientRect();
+      /* line up the arrow (≈ 25px below callout top) with target's vertical center */
+      desired = (r.top + r.height / 2) - phoneRect.top - 25;
+    } else {
+      desired = 60;
+    }
+    desired = Math.max(0, desired);
+    created.push({ div, side: it.side, desired });
+  });
+
+  /* place per side with collision avoidance */
+  ['left', 'right'].forEach(side => {
+    const arr = created.filter(c => c.side === side).sort((a, b) => a.desired - b.desired);
+    let prevBottom = 0;
+    arr.forEach(c => {
+      const h = c.div.offsetHeight;
+      const top = Math.max(c.desired, prevBottom + 12);
+      c.div.style.top = top + 'px';
+      c.div.style.visibility = 'visible';
+      prevBottom = top + h;
+    });
+  });
+}
+
+/* ---------- show ---------- */
+function show(n) {
+  if (n < 1) n = 1;
+  if (n > total) n = total;
+  current = n;
+  screens.forEach(s => s.classList.toggle('active', +s.dataset.id === n));
+  document.querySelectorAll('#screenList li').forEach(li => li.classList.toggle('active', +li.dataset.target === n));
+  document.getElementById('counter').textContent = String(n).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  requestAnimationFrame(() => renderQuotes(n));
+}
+
+/* ---------- jumps ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-jump]');
+  if (t) {
+    e.preventDefault();
+    show(parseInt(t.getAttribute('data-jump'), 10));
+    return;
+  }
+  const tt = e.target.closest('#screenList li');
+  if (tt) show(parseInt(tt.dataset.target, 10));
+  const tog = e.target.closest('[data-toggle]');
+  if (tog) tog.classList.toggle('on');
+});
+
+/* ---------- prev / next ---------- */
+document.getElementById('prevBtn').addEventListener('click', () => show(current - 1));
+document.getElementById('nextBtn').addEventListener('click', () => show(current + 1));
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') show(current + 1);
+  if (e.key === 'ArrowLeft')  show(current - 1);
+});
+
+/* ---------- progress toggle ---------- */
+document.querySelectorAll('#progressToggle .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#progressToggle .chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    const v = c.dataset.view;
+    document.getElementById('viewCasual').style.display  = (v === 'casual')  ? 'block' : 'none';
+    document.getElementById('viewAthlete').style.display = (v === 'athlete') ? 'block' : 'none';
+    /* re-align callouts since visible targets changed */
+    renderQuotes(current);
+  });
+});
+
+/* ---------- reposition callouts on resize ---------- */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderQuotes(current), 80);
+});
+
+/* ---------- chip multi-toggle (visual only) ---------- */
+document.querySelectorAll('.chip').forEach(c => {
+  if (c.closest('#progressToggle')) return;
+  if (c.hasAttribute('data-jump')) return;
+  if (c.hasAttribute('data-set-persona')) return;
+  c.addEventListener('click', e => {
+    e.stopPropagation();
+    c.classList.toggle('on');
+  });
+});
+
+/* ---------- annotations toggle ---------- */
+(function () {
+  const btn = document.getElementById('annotationsBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const off = document.body.classList.toggle('no-annotations');
+    btn.classList.toggle('on', !off);
+    btn.textContent = off ? '引用 · オフ' : '引用 · オン';
+  });
+})();
+
+/* initial */
+show(1);
+
+/* re-align after fonts load (size shifts can change offsets) */
+window.addEventListener('load', () => renderQuotes(current));
+</script>
+</body>
+</html>
