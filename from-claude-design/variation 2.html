@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<title>FlexFund — Spend Intelligence · ボールド編集スタイル</title>
+<meta content="width=1440" name="viewport"/>
+<style>/* latin-ext */
+
+/* latin */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style>
+<style>
+  :root{
+    --ink:#f3f1f9;
+    --ink-2:#dcd7ee;
+    --muted:#9a93b5;
+    --muted-2:#6f6890;
+    --line:#241b40;
+    --bg:#0a061b;
+    --bg-2:#100828;
+    --card:#16102e;
+    --card-2:#1d1438;
+    --accent-violet:#b97aff;
+    --accent-violet-deep:#8b3dff;
+    --accent-peach:#ffb38a;
+    --accent-peach-deep:#ff8a5a;
+    --accent-green:#54d6a0;
+    --accent-red:#ff7e8e;
+    --accent-amber:#ffc662;
+    --cream:#f5efe2;
+  }
+  body:has(#lightmode:checked){
+    --ink:#0b0816;
+    --ink-2:#1a1a1d;
+    --muted:#5b5575;
+    --muted-2:#9a9aa3;
+    --line:#e3d9c4;
+    --bg:#f5efe2;
+    --bg-2:#fbf7ee;
+    --card:#ffffff;
+    --card-2:#f0e8d5;
+    --accent-violet:#8b3dff;
+    --accent-violet-deep:#5a23c4;
+    --accent-peach:#ff8a5a;
+    --accent-peach-deep:#e66838;
+    --accent-green:#1f9d6c;
+    --accent-red:#d9434f;
+    --accent-amber:#a37008;
+    --cream:#0a061b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .serif{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em}
+  .state-input{position:absolute;opacity:0;pointer-events:none}
+
+  /* ===== Top nav strip ===== */
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:18px 56px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+  .nav-brand{display:flex;align-items:center;gap:12px}
+  .nav-brand .mark{width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+  .nav-brand .mark img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .nav-brand .name{font-family:'Instrument Serif',serif;font-size:22px;font-style:italic}
+  .top-nav-links{display:flex;gap:28px}
+  .top-nav-links a{color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.02em;position:relative;padding:4px 0}
+  .top-nav-links a:hover{color:var(--accent-peach)}
+  .top-nav-links a.active{font-weight:600}
+  .top-nav-links a.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--accent-peach)}
+  .top-nav-links a .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;color:var(--accent-peach);margin-left:4px;vertical-align:super}
+  .top-actions{display:flex;align-items:center;gap:12px}
+  .icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{background:var(--card)}
+  .topnav-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+  body:has(#lightmode:checked) #iconMoon{display:none}
+  body:has(#lightmode:checked) #iconSun{display:block}
+  #iconSun{display:none}
+
+  /* ===== Hero / masthead ===== */
+  .masthead{padding:60px 56px 28px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px;border-bottom:1px solid var(--line)}
+  .masthead .eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent-peach);margin-bottom:18px}
+  .masthead h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:108px;line-height:.92;letter-spacing:-.025em;margin:0;color:var(--ink)}
+  .masthead h1 .ital{font-style:italic;color:var(--accent-peach)}
+  .masthead .sub{font-family:'Instrument Serif',serif;font-style:italic;font-size:24px;color:var(--muted);margin-top:16px;max-width:680px;line-height:1.3}
+  .masthead .date-block{text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;border-left:1px solid var(--line);padding-left:24px}
+  .masthead .date-block .big{font-family:'Instrument Serif',serif;font-size:46px;color:var(--ink);text-transform:none;letter-spacing:-.02em;line-height:1;margin-bottom:8px}
+
+  /* ===== 3-donut showcase ===== */
+  .donut-row{padding:48px 56px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--line)}
+  .donut-card{padding:16px 36px;display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--line);align-items:flex-start}
+  .donut-card:first-child{border-left:0;padding-left:0}
+  .donut-card:last-child{padding-right:0}
+  .donut-card .label{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .donut-wrap{position:relative;width:200px;height:200px;display:grid;place-items:center}
+  .donut-wrap svg{transform:rotate(-90deg)}
+  .donut-track{stroke:var(--card);stroke-width:14;fill:none}
+  .donut-val{stroke-width:14;fill:none;stroke-linecap:butt;transition:stroke-dasharray .6s ease}
+  .donut-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut-center .num{font-family:'Instrument Serif',serif;font-size:54px;letter-spacing:-.03em;line-height:.95;color:var(--ink)}
+  .donut-center .num .small{font-size:24px;color:var(--muted);vertical-align:super;margin-left:2px}
+  .donut-center .cap{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;color:var(--muted);letter-spacing:.12em;margin-top:4px;text-transform:uppercase}
+  .donut-card .meta{font-family:'Instrument Serif',serif;font-size:22px;line-height:1.25;color:var(--ink-2);font-style:italic;max-width:280px}
+  .donut-card .meta .pos{color:var(--accent-green);font-style:normal;font-family:'Inter';font-weight:600;font-size:14px;letter-spacing:.04em}
+  .donut-card .meta .neg{color:var(--accent-red);font-style:normal;font-family:'Inter';font-weight:600;font-size:14px;letter-spacing:.04em}
+
+  /* ===== Pull-quote / banner ===== */
+  .pull{padding:56px 56px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;border-bottom:1px solid var(--line);background:var(--bg-2)}
+  .pull .mark{font-family:'Instrument Serif',serif;font-style:italic;font-size:140px;line-height:.6;color:var(--accent-peach);align-self:start}
+  .pull .quote{font-family:'Instrument Serif',serif;font-size:42px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);max-width:1000px}
+  .pull .quote em{font-style:italic;color:var(--accent-peach)}
+  .pull .quote .attrib{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:18px;font-style:normal}
+
+  /* ===== Main grid ===== */
+  .body-grid{padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:56px;border-bottom:1px solid var(--line)}
+
+  .section h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;line-height:1;letter-spacing:-.02em;margin:0 0 4px}
+  .section h2 .ital{font-style:italic;color:var(--accent-peach)}
+  .section .lede{font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:var(--muted);margin:0 0 28px}
+
+  /* Category donut */
+  .cat-donut-wrap{display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center}
+  .cat-donut{position:relative;width:280px;height:280px;display:grid;place-items:center}
+  .cat-donut svg{transform:rotate(-90deg);width:100%;height:100%}
+  .cat-center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .cat-center .total{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .cat-center .v{font-family:'Instrument Serif',serif;font-size:54px;letter-spacing:-.025em;color:var(--ink);line-height:1;margin-top:4px}
+  .cat-center .sub{font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:var(--muted);margin-top:6px}
+
+  .cat-legend{display:flex;flex-direction:column;gap:18px}
+  .cat-item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .cat-item:last-child{border-bottom:0}
+  .cat-dot{width:14px;height:14px;border-radius:3px;align-self:center}
+  .cat-name{font-family:'Instrument Serif',serif;font-size:22px;color:var(--ink)}
+  .cat-amt{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;color:var(--ink-2);font-weight:600}
+  .cat-meta{grid-column:2/-1;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+
+  /* Anomalies as editorial cards */
+  .anom-stack{display:flex;flex-direction:column;gap:0}
+  .anom-card{padding:24px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:start}
+  .anom-card:first-child{border-top:0;padding-top:0}
+  .anom-num{font-family:'Instrument Serif',serif;font-style:italic;font-size:46px;line-height:1;color:var(--accent-peach);min-width:46px}
+  .anom-body .title{font-family:'Instrument Serif',serif;font-size:30px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+  .anom-body .desc{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.5;max-width:480px}
+  .anom-body .tag{display:inline-block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-top:10px}
+  .tag-red{background:rgba(255,126,142,.15);color:var(--accent-red);border:1px solid rgba(255,126,142,.3)}
+  .tag-amber{background:rgba(255,198,98,.15);color:var(--accent-amber);border:1px solid rgba(255,198,98,.3)}
+  .tag-blue{background:rgba(126,177,255,.15);color:#7eb1ff;border:1px solid rgba(126,177,255,.3)}
+  .anom-amt{font-family:'Instrument Serif',serif;font-size:36px;color:var(--ink);letter-spacing:-.02em}
+
+  /* ===== Transactions table — bold ===== */
+  .txns{padding:56px;border-bottom:1px solid var(--line)}
+  .txns-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:32px}
+  .txns table{width:100%;border-collapse:collapse}
+  .txns th{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 16px 18px;font-weight:500;border-bottom:1px solid var(--line)}
+  .txns th.r{text-align:right}
+  .txns td{padding:22px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .txns tr:last-child td{border-bottom:0}
+  .txns tr:hover td{background:var(--bg-2)}
+  .txns .merchant{font-family:'Instrument Serif',serif;font-size:32px;letter-spacing:-.01em;line-height:1;color:var(--ink)}
+  .txns .person{font-size:12px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+  .txns .pill-cat{display:inline-block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);letter-spacing:.12em;text-transform:uppercase}
+  .txns .amt{font-family:'Instrument Serif',serif;font-size:32px;letter-spacing:-.01em;text-align:right;color:var(--ink)}
+  .txns .stat{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:4px;font-weight:600;white-space:nowrap}
+  .txns .stat-flag{background:rgba(255,126,142,.15);color:var(--accent-red)}
+  .txns .stat-ok{background:rgba(84,214,160,.15);color:var(--accent-green)}
+  .txns .stat-pend{background:rgba(255,198,98,.15);color:var(--accent-amber)}
+  .txns th:first-child, .txns td:first-child{padding-left:0}
+  .txns th:last-child, .txns td:last-child{padding-right:0;text-align:right}
+
+  /* Footer line */
+  .footstrip{padding:36px 56px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+</style>
+<style>
+  /* Global Inter override */
+  body, body *, body *::before, body *::after{font-family:'Inter',system-ui,sans-serif !important}
+</style>
+<style>/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style></head>
+<body style="">
+<input class="state-input" id="lightmode" type="checkbox"/>
+<!-- Top nav -->
+<div class="topnav" style="font-family: Inter">
+<div class="nav-brand">
+<div class="mark"><img alt="FlexFund" src="f71141f3-5e54-4b0a-8623-db7338955dc6"/></div>
+<div class="name" style="font-family: Inter; font-size: 32px;">FlexFund</div>
+</div>
+<nav class="top-nav-links" style="font-size: 16px;">
+<a class="active" href="#" style="font-size: 16px;">概要</a>
+<a href="#" style="font-size: 16px;">カード</a>
+<a href="#" style="font-size: 16px;">管理</a>
+<a href="#" style="font-size: 16px;">インサイト</a>
+<a href="#" style="font-size: 16px;">設定</a>
+</nav>
+<div class="top-actions">
+<button class="icon-btn">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+</button>
+<label aria-label="Toggle theme" class="icon-btn" for="lightmode">
+<svg fill="none" height="14" id="iconMoon" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+<svg fill="none" height="14" id="iconSun" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+</label>
+<img alt="Tomonori T." class="topnav-avatar" src="05501a97-93b5-40c1-89d9-d85cfe8486d3"/>
+</div>
+</div>
+<!-- Masthead -->
+<section class="masthead" style="border-style: none;">
+<div>
+<div class="eyebrow" style="font-family: Inter; font-size: 14px; color: rgb(255, 255, 255)">Vol. 26 · No. 5 · 2026年7月号</div>
+<h1 style="font-family: Inter; font-size: 30px">支出 <span class="ital" style="font-family: Inter">インテリジェンス</span></h1>
+<div class="sub" style="font-family: Inter; font-size: 22px">毎月のお金の行き先、AIが検知したこと、そして次に検討すべきことのまとめ。</div>
+</div>
+<div class="date-block" style="font-family: Inter; font-size: 16px">
+<div class="big" style="font-family: Inter; font-size: 16px;">ライブ · 2分前</div>
+    FLEXFUND AMER · USD
+  </div>
+</section>
+<!-- 3 donut showcase -->
+<section class="donut-row">
+<!-- Budget burned -->
+<div class="donut-card">
+<div class="label" style="font-size: 14px">01 · 予算消化率</div>
+<div class="donut-wrap">
+<svg viewbox="0 0 200 200">
+<circle class="donut-track" cx="100" cy="100" r="86"></circle>
+<!-- 84% of 540.35 = ~453.89 -->
+<circle class="donut-val" cx="100" cy="100" r="86" stroke="url(#peachg)" stroke-dasharray="453.9 540.35"></circle>
+<defs>
+<lineargradient id="peachg" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#ffb38a"></stop>
+<stop offset="100%" stop-color="#ff8a5a"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="donut-center">
+<div>
+<div class="num" style="font-family: Inter; font-size: 40px; font-weight: 800;">$12.6K</div>
+<div class="cap" style="font-size: 13px">$15,00の</div>
+</div>
+</div>
+</div>
+<div class="meta" style="font-family: Inter; font-size: 20px;">84%消費済み — 予測: <em style="font-size: 20px;">$14.6K</em> 月末時点。<br/><span class="pos" style="font-size: 16px;">↗ +8% 対4月</span></div>
+</div>
+<!-- AI approval -->
+<div class="donut-card">
+<div class="label" style="font-size: 14px">02 · AI自動承認</div>
+<div class="donut-wrap">
+<svg viewbox="0 0 200 200">
+<circle class="donut-track" cx="100" cy="100" r="86"></circle>
+<!-- 94% of 540.35 = ~507.93 -->
+<circle class="donut-val" cx="100" cy="100" r="86" stroke="url(#violetg)" stroke-dasharray="507.93 540.35"></circle>
+<defs>
+<lineargradient id="violetg" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#b97aff"></stop>
+<stop offset="100%" stop-color="#8b3dff"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="donut-center">
+<div>
+<div class="num" style="font-family: Inter; font-size: 40px; font-weight: 800;">94%<span class="small" style=""></span></div>
+<div class="cap" style="font-size: 13px">135件中127件</div>
+</div>
+</div>
+</div>
+<div class="meta" style="font-family: Inter; font-size: 20px;">Miraが今月、過去最高の承認率を達成しました。<br/><span class="pos" style="font-size: 16px;">↗ +6pp 対4月</span></div>
+</div>
+<!-- Compliance -->
+<div class="donut-card">
+<div class="label" style="font-size: 14px">03 · ポリシー遵守</div>
+<div class="donut-wrap">
+<svg viewbox="0 0 200 200">
+<circle class="donut-track" cx="100" cy="100" r="86"></circle>
+<!-- 97.8% of 540.35 = ~528.46 -->
+<circle class="donut-val" cx="100" cy="100" r="86" stroke="url(#greeng)" stroke-dasharray="528.46 540.35"></circle>
+<defs>
+<lineargradient id="greeng" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#7eddb3"></stop>
+<stop offset="100%" stop-color="#34a872"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="donut-center">
+<div>
+<div class="num" style="font-family: Inter; font-size: 40px; font-weight: 800;">98%<span class="small" style=""></span></div>
+<div class="cap" style="font-family: Inter; font-size: 13px;"><span style=""></span>3件の違反</div>
+</div>
+</div>
+</div>
+<div class="meta" style="font-family: Inter; font-size: 20px;">今月の3件の中で、これが最もリスクが高いです。<br/><span class="pos" style="font-size: 16px;">↘ 4月比2件少ない</span></div>
+</div>
+</section>
+<!-- Editorial banner -->
+<section class="pull" style="border-style: none;">
+<div class="mark">"</div>
+<div class="quote" style="font-family: Inter; font-size: 30px;">
+    FlexFundのスマートルールにより、今月$1,840の過剰支出を防ぎました — <em style="font-size: 30px;">プラン切り替え、シート回収、交渉済みベンダー交換1件。</em>
+<span class="attrib" style="font-size: 14px;">— FlexFund AI、5月レポート</span>
+</div>
+</section>
+<!-- Main grid: categories + anomalies -->
+<section class="body-grid" style="font-family: Inter">
+<!-- Categories with big donut -->
+<div class="section">
+<h2 style="font-size: 30px">支出の <span class="ital" style="">行き先</span></h2>
+<p class="lede">カテゴリ別5月支出内訳</p>
+<div class="cat-donut-wrap">
+<div class="cat-donut">
+<svg viewbox="0 0 200 200">
+<!-- Total $12,600 -->
+<!-- SaaS 4820 (38.25%), Travel 3140 (24.92%), Meals 2610 (20.71%), Other 2030 (16.11%) -->
+<!-- C = 2*pi*86 = ~540.35 -->
+<!-- SaaS: 206.69, Travel: 134.66, Meals: 111.90, Other: 87.10 -->
+<!-- Offset cumulative: 0, 206.69, 341.34, 453.24 -->
+<circle cx="100" cy="100" fill="none" r="86" stroke="#b97aff" stroke-dasharray="206.69 540.35" stroke-dashoffset="0" stroke-width="28" transform="rotate(-90 100 100)"></circle>
+<circle cx="100" cy="100" fill="none" r="86" stroke="#7eb1ff" stroke-dasharray="134.66 540.35" stroke-dashoffset="-206.69" stroke-width="28" transform="rotate(-90 100 100)"></circle>
+<circle cx="100" cy="100" fill="none" r="86" stroke="#ffb38a" stroke-dasharray="111.90 540.35" stroke-dashoffset="-341.34" stroke-width="28" transform="rotate(-90 100 100)"></circle>
+<circle cx="100" cy="100" fill="none" r="86" stroke="#3a3258" stroke-dasharray="87.10 540.35" stroke-dashoffset="-453.24" stroke-width="28" transform="rotate(-90 100 100)"></circle>
+</svg>
+<div class="cat-center">
+<div class="total">合計 · 5月</div>
+<div class="v">$12,600</div>
+<div class="sub">4カテゴリにわたる</div>
+</div>
+</div>
+<div class="cat-legend">
+<div class="cat-item">
+<span class="cat-dot" style="background:#b97aff"></span>
+<div class="cat-name">SaaS &amp; ソフトウェア</div>
+<div class="cat-amt" style="font-size: 20px">$4,820</div>
+<div class="cat-meta" style="font-size: 14px;">合計の38% · +12% MoM</div>
+</div>
+<div class="cat-item">
+<span class="cat-dot" style="background:#7eb1ff"></span>
+<div class="cat-name">旅行・交通費</div>
+<div class="cat-amt" style="font-size: 20px">$3,140</div>
+<div class="cat-meta" style="font-size: 14px">合計の25% · −4% MoM</div>
+</div>
+<div class="cat-item">
+<span class="cat-dot" style="background:#ffb38a"></span>
+<div class="cat-name">食事・エンターテインメント</div>
+<div class="cat-amt" style="font-size: 20px">$2,610</div>
+<div class="cat-meta" style="font-size: 13px">合計の21% · +6% MoM</div>
+</div>
+<div class="cat-item">
+<span class="cat-dot" style="background:#3a3258"></span>
+<div class="cat-name">その他</div>
+<div class="cat-amt" style="font-size: 20px">$2,030</div>
+<div class="cat-meta" style="font-size: 14px">合計の16% · ±0% MoM</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Anomalies as feature stack -->
+<div class="section">
+<h2 style="font-size: 30px;">フラグされた <span class="ital">フラグあり</span></h2>
+<p class="lede" style="">3件の異常を要確認</p>
+<div class="anom-stack">
+<div class="anom-card">
+<div class="anom-num" style="">01</div>
+<div class="anom-body">
+<div class="title">Bear AI</div>
+<div class="desc">SaaS料金が通常チケットの11倍 — このカードで初回の請求です。Miraがレビュー待ちで保留しました。</div>
+<span class="tag tag-red" style="font-size: 12px">異常なSaaS · 2時間前</span>
+</div>
+<div class="anom-amt" style="font-size: 20px">$340</div>
+</div>
+<div class="anom-card">
+<div class="anom-num">02</div>
+<div class="anom-body">
+<div class="title">WayMo</div>
+<div class="desc">午前2:14に予約された交通費、カード保有者の地域のポリシー時間外です。</div>
+<span class="tag tag-amber" style="font-size: 12px">ポリシー外 · 5時間前</span>
+</div>
+<div class="anom-amt" style="font-size: 20px">$94</div>
+</div>
+<div class="anom-card">
+<div class="anom-num">03</div>
+<div class="anom-body">
+<div class="title">Runway AI</div>
+<div class="desc">承認ルールのない新規ベンダーです。一度決定すれば、Miraが次回から記憶します。</div>
+<span class="tag tag-blue" style="font-size: 12px">新規ベンダー · 昨日</span>
+</div>
+<div class="anom-amt" style="font-size: 20px">$199</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Transactions: bold editorial table -->
+<section class="txns" style="font-family: Inter">
+<div class="txns-head">
+<div>
+<h2 class="section" style="font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;letter-spacing:-.02em;margin:0">最近 <span style="font-style:italic;color:var(--accent-peach)">取引</span></h2>
+<p class="lede" style="margin-top:8px">全FlexFundカードの最新6件</p>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th style="font-size: 12px">加盟店</th>
+<th style="font-size: 12px">カテゴリ</th>
+<th style="font-size: 12px">ステータス</th>
+<th class="r" style="font-size: 12px">金額</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="merchant">Bear AI</div><div class="person">Sam Torres · 5月09日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">SaaS</span></td>
+<td><span class="stat stat-flag" style="font-size: 12px">フラグあり</span></td>
+<td><div class="amt">$340.00</div></td>
+</tr>
+<tr>
+<td><div class="merchant">Delta Airlines</div><div class="person">Maya Chen · 5月08日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">旅行</span></td>
+<td style="font-size: 12px"><span class="stat stat-ok">承認済み</span></td>
+<td><div class="amt">$612.00</div></td>
+</tr>
+<tr>
+<td><div class="merchant">WayMo</div><div class="person">Dev Patel · 5月07日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">交通費</span></td>
+<td style="font-size: 12px"><span class="stat stat-ok">承認済み</span></td>
+<td><div class="amt">$38.50</div></td>
+</tr>
+<tr>
+<td><div class="merchant">Gianni Inc</div><div class="person">Aiko Y. · 5月06日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">SaaS</span></td>
+<td style="font-size: 12px"><span class="stat stat-ok">承認済み</span></td>
+<td><div class="amt">$45.00</div></td>
+</tr>
+<tr>
+<td><div class="merchant">Runway AI</div><div class="person">Jonas R. · 5月05日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">SaaS</span></td>
+<td style="font-size: 12px"><span class="stat stat-pend">レビュー</span></td>
+<td><div class="amt">$199.00</div></td>
+</tr>
+<tr>
+<td><div class="merchant">Bohemian</div><div class="person">Dawson D. · 5月04日</div></td>
+<td><span class="pill-cat" style="font-size: 12px">エンターテインメント</span></td>
+<td style="font-size: 12px"><span class="stat stat-ok" style="font-size: 14px">承認済み</span></td>
+<td><div class="amt">$96.00</div></td>
+</tr>
+</tbody>
+</table>
+</section>
+<div class="footstrip" style="font-family: Inter">
+<span>FlexFund · Spend Intelligence</span>
+<span>Vol. 26 · No. 5 · 2026年7月</span>
+<span>ビジネスに柔軟性を</span>
+</div>
+</body></html>

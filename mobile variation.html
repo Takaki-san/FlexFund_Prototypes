@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<title>FlexFund — カードサインアップ（CSSのみ）</title>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<style>/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background: #0a0617; color: #fff; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  *::selection { background: rgba(139,61,255,0.4); }
+
+  /* ── Hidden state inputs ── */
+  .state { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* ── Device frame ── */
+  .device-wrap { min-height: 100vh; display: grid; place-items: center; padding: 40px 16px; background:
+      radial-gradient(40% 30% at 50% 0%, rgba(139,61,255,0.18), transparent 60%),
+      radial-gradient(50% 40% at 50% 100%, rgba(106,35,212,0.15), transparent 60%),
+      #06031a;
+  }
+  .device { width: 402px; height: 874px; border-radius: 54px; padding: 12px;
+    background: linear-gradient(160deg, #1f1f25, #06060a 60%, #1a1a22);
+    box-shadow: 0 60px 120px -40px rgba(0,0,0,0.7), 0 0 0 1.5px #2a2a32, inset 0 0 0 2px #0a0a10;
+    position: relative;
+  }
+  .screen-shell { width: 100%; height: 100%; border-radius: 44px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(60% 50% at 50% -10%, #4a1a9e 0%, transparent 60%),
+      radial-gradient(70% 60% at 20% 110%, #6a23d4 0%, transparent 65%),
+      radial-gradient(80% 70% at 110% 50%, #2a0e5e 0%, transparent 60%),
+      linear-gradient(180deg, #170733 0%, #08021a 100%);
+    animation: bgDrift 22s ease-in-out infinite alternate;
+  }
+  @keyframes bgDrift {
+    0%   { filter: hue-rotate(0deg); }
+    50%  { filter: hue-rotate(-8deg); }
+    100% { filter: hue-rotate(6deg); }
+  }
+  /* Status bar */
+  .status-bar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; z-index: 5; pointer-events: none; }
+  .status-time { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .status-right { display: flex; align-items: center; gap: 6px; }
+  .status-right svg { display: block; }
+  /* Dynamic island */
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; background: #000; border-radius: 20px; z-index: 6; }
+
+  /* Ambient blobs */
+  .blob { position: absolute; border-radius: 50%; filter: blur(20px); pointer-events: none; }
+  .blob.b1 { left: -80px; top: 60px; width: 280px; height: 280px; background: radial-gradient(closest-side, rgba(139,61,255,0.5), transparent 70%); }
+  .blob.b2 { right: -120px; top: 220px; width: 320px; height: 320px; background: radial-gradient(closest-side, rgba(185,122,255,0.35), transparent 70%); }
+
+  /* ── Flow container ── */
+  .flow { position: absolute; inset: 0; padding: 56px 0 28px; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Top bar ── */
+  .topbar { position: relative; z-index: 4; padding: 8px 20px 0; display: flex; align-items: center; gap: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; height: 38px; }
+  .back-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #fff; cursor: pointer; flex-shrink: 0; }
+  .back-btn:hover { background: rgba(255,255,255,0.14); }
+  .progress { flex: 1; display: flex; gap: 6px; }
+  .progress .bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.14); transition: background .3s ease; }
+  .step-count { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: rgba(255,255,255,0.55); }
+
+  /* Show topbar after step 0 */
+  body:has(#step-1:checked) .topbar,
+  body:has(#step-2:checked) .topbar,
+  body:has(#step-3:checked) .topbar,
+  body:has(#step-4:checked) .topbar { opacity: 1; pointer-events: auto; }
+
+  /* Progress fill */
+  body:has(#step-2:checked) .bar-1,
+  body:has(#step-3:checked) .bar-1, body:has(#step-3:checked) .bar-2,
+  body:has(#step-4:checked) .bar-1, body:has(#step-4:checked) .bar-2, body:has(#step-4:checked) .bar-3,
+  body:has(#step-1:checked) .bar-1, /* slight fill for first step */
+  body:has(#step-2:checked) .bar-2:not(.bar-1) { background: linear-gradient(90deg, #b97aff, #8b3dff); }
+
+  /* Step count text via ::before */
+  .step-count::before { content: '01 / 04'; }
+  body:has(#step-2:checked) .step-count::before { content: '02 / 04'; }
+  body:has(#step-3:checked) .step-count::before { content: '03 / 04'; }
+  body:has(#step-4:checked) .step-count::before { content: '04 / 04'; }
+
+  /* Back button targets */
+  .back-btn { display: none; }
+  body:has(#step-1:checked) .back-to-0,
+  body:has(#step-2:checked) .back-to-1,
+  body:has(#step-3:checked) .back-to-2,
+  body:has(#step-4:checked) .back-to-3 { display: grid; }
+
+  /* ── Step body ── */
+  .step-area { flex: 1; position: relative; min-height: 0; }
+  .step { position: absolute; inset: 0; display: none; flex-direction: column; padding: 14px 22px 22px; overflow: auto; }
+  body:has(#step-0:checked) .step.s-welcome { display: flex; padding: 24px 22px 28px; }
+  body:has(#step-1:checked) .step.s-plan { display: flex; }
+  body:has(#step-2:checked) .step.s-details { display: flex; }
+  body:has(#step-3:checked) .step.s-customize { display: flex; }
+  body:has(#step-4:checked) .step.s-reveal { display: flex; }
+
+  /* ── Logo (top-left FlexFund mark) ── */
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 50%; background-image: url("a9ee20d2-b0c5-4f34-a0eb-e15b848a89a3"); background-size: cover; background-position: center; flex-shrink: 0; box-shadow: 0 6px 18px -6px rgba(139,61,255,0.5); }
+  .logo-text { font-weight: 700; font-style: italic; font-size: 17px; letter-spacing: -0.01em; }
+
+  /* ── Welcome screen ── */
+  .welcome-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .signin { background: transparent; border: 0; color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; text-decoration: none; }
+  .signin:hover { color: #fff; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #b97aff; font-weight: 600; margin-bottom: 14px; }
+  .welcome-headline { margin: 28px 0 0; font-size: 44px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; }
+  .welcome-headline .light { background: linear-gradient(180deg, #fff, #c7a8ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-weight: 500; }
+  .welcome-sub { margin: 14px 0 0; font-size: 14.5px; color: rgba(255,255,255,0.65); line-height: 1.5; max-width: 320px; }
+  .welcome-card-slot { flex: 1; display: grid; place-items: center; margin-top: 10px; }
+  .welcome-foot { display: flex; flex-direction: column; gap: 12px; }
+  .welcome-foot .legal { text-align: center; font-size: 12px; color: rgba(255,255,255,0.5); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+
+  /* ── Buttons ── */
+  .primary-btn { width: 100%; height: 56px; border-radius: 16px; border: 0;
+    background: linear-gradient(135deg, #b97aff 0%, #8b3dff 50%, #6a23d4 100%);
+    color: #fff; font-family: inherit; font-weight: 700; font-size: 15.5px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 16px 32px -12px rgba(139,61,255,0.7), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform 120ms; text-decoration: none;
+  }
+  .primary-btn:hover { transform: translateY(-1px); }
+  .primary-btn:active { transform: translateY(0); }
+  .ghost-btn { width: 100%; height: 44px; margin-top: 8px; border-radius: 12px; border: 0; background: transparent; color: rgba(255,255,255,0.6); font-family: inherit; font-weight: 500; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .ghost-btn:hover { color: #fff; }
+
+  /* ── Heading ── */
+  .h-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #b97aff; font-weight: 600; margin-bottom: 8px; }
+  .h-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+  .h-sub { margin: 8px 0 0; font-size: 13.5px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+  .heading { margin-bottom: 10px; }
+
+  /* ── Card preview area ── */
+  .card-slot { display: grid; place-items: center; margin: 6px 0 18px; }
+  .card-slot.lg { height: 220px; }
+  .card-slot.md { height: 170px; }
+
+  /* ── Credit Card (CSS only) ── */
+  .card { position: relative; border-radius: 22px; overflow: hidden; color: #fff;
+    width: 260px; height: 164px;
+    background: linear-gradient(135deg, var(--card-from, #3d1a78) 0%, var(--card-via, #1d0844) 55%, var(--card-to, #0d0322) 100%);
+    box-shadow: 0 30px 60px -24px rgba(0,0,0,0.7), 0 12px 24px -10px rgba(76,24,178,0.45), inset 0 1px 0 rgba(255,255,255,0.18);
+    animation: cardWobble 7s ease-in-out infinite;
+    transform-style: preserve-3d;
+    perspective: 1200px;
+  }
+  .card.lg { width: 300px; height: 188px; }
+  @keyframes cardWobble {
+    0%, 100% { transform: rotateX(-2deg) rotateY(-10deg); }
+    50%      { transform: rotateX(2deg)  rotateY(10deg); }
+  }
+
+  /* Pattern overlays — visible based on which pattern radio is checked */
+  .card .pattern { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  body:has(#pattern-glow:checked) .card .pattern.glow { opacity: 1; }
+  body:has(#pattern-lines:checked) .card .pattern.lines { opacity: 1; }
+  body:has(#pattern-topo:checked) .card .pattern.topo { opacity: 1; }
+
+  .pattern.glow { background:
+      radial-gradient(80% 60% at 110% -10%, var(--accent-a, rgba(185,122,255,0.55)) 0%, transparent 50%),
+      radial-gradient(60% 50% at -10% 110%, var(--accent-b, rgba(185,122,255,0.35)) 0%, transparent 55%);
+  }
+  .pattern.lines { background:
+      repeating-linear-gradient(115deg,
+        transparent 0 12px,
+        rgba(255,255,255,0.10) 12px 13px,
+        transparent 13px 26px);
+    opacity: 0;
+  }
+  .pattern.topo { background:
+      radial-gradient(40% 60% at 75% 60%, transparent 30%, rgba(255,255,255,0.18) 31%, transparent 32%),
+      radial-gradient(50% 70% at 75% 60%, transparent 40%, rgba(255,255,255,0.16) 41%, transparent 42%),
+      radial-gradient(62% 86% at 75% 60%, transparent 50%, rgba(255,255,255,0.13) 51%, transparent 52%),
+      radial-gradient(76% 105% at 75% 60%, transparent 60%, rgba(255,255,255,0.10) 61%, transparent 62%);
+    opacity: 0;
+  }
+
+  /* Light reflection moving with hover */
+  .card .shine { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 80% at 30% 40%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 30%, transparent 55%);
+    mix-blend-mode: screen;
+    animation: shineMove 9s ease-in-out infinite alternate;
+  }
+  @keyframes shineMove {
+    0%   { background-position: 0% 0%; transform: translate(-6%, -2%); }
+    100% { background-position: 100% 100%; transform: translate(6%, 4%); }
+  }
+  .card .edge-shine { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.16) 50%, transparent 65%);
+    mix-blend-mode: overlay;
+  }
+  .card .inner-border { position: absolute; inset: 0; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); pointer-events: none; }
+
+  /* Card content */
+  .card-content { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  .card-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-brand { display: flex; align-items: center; gap: 8px; }
+  .card-brand .mark { width: 26px; height: 26px; border-radius: 50%; background-image: url("a9ee20d2-b0c5-4f34-a0eb-e15b848a89a3"); background-size: cover; background-position: center; }
+  .card-brand .name { font-weight: 700; font-style: italic; font-size: 16px; letter-spacing: -0.01em;
+    background: linear-gradient(180deg, #fff, #d9c9ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .card-accent { width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #b97aff); box-shadow: 0 0 12px var(--accent, #b97aff); }
+
+  /* Chip */
+  .chip { width: 38px; height: 28px; border-radius: 6px; position: relative;
+    background: linear-gradient(135deg, #f0d57a, #b88a2e 60%, #f3dc8a);
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.4);
+  }
+  .chip::after { content: ''; position: absolute; inset: 4px; border-radius: 3px;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 5px),
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 5px);
+  }
+
+  .card-number { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; letter-spacing: 0.14em; color: rgba(255,255,255,0.92); text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+  .card .lg-num { font-size: 17px; }
+
+  .card-meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .card-meta .label { font-size: 12px; letter-spacing: 0.16em; color: rgba(255,255,255,0.55); text-transform: uppercase; margin-bottom: 2px; }
+  .card-meta .value { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-meta .exp { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; font-weight: 500; }
+  .card-meta .exp-col { text-align: right; }
+
+  /* ── Palette color rules (drive card via :has) ── */
+  body:has(#palette-midnight:checked) { --card-from: #3d1a78; --card-via: #1d0844; --card-to: #0d0322; --accent: #b97aff; --accent-a: rgba(185,122,255,0.55); --accent-b: rgba(185,122,255,0.35); }
+  body:has(#palette-silver:checked)   { --card-from: #d8d8e0; --card-via: #8a8a96; --card-to: #3a3a44; --accent: #ffffff; --accent-a: rgba(255,255,255,0.55); --accent-b: rgba(255,255,255,0.35); }
+  body:has(#palette-pine:checked)     { --card-from: #9542fd; --card-via: #5a23c4; --card-to: #1c0540; --accent: #d9c0ff; --accent-a: rgba(217,192,255,0.55); --accent-b: rgba(217,192,255,0.35); }
+  body:has(#palette-noir:checked)     { --card-from: #1a1a1e; --card-via: #0c0c10; --card-to: #000000; --accent: #c7c7d1; --accent-a: rgba(199,199,209,0.45); --accent-b: rgba(199,199,209,0.25); }
+
+  /* Silver palette: switch FlexFund text to darker gradient for contrast */
+  body:has(#palette-silver:checked) .card-brand .name { background: linear-gradient(180deg, #1a1a22, #4a4a55); -webkit-background-clip: text; background-clip: text; }
+  body:has(#palette-silver:checked) .card-number,
+  body:has(#palette-silver:checked) .card-meta .label,
+  body:has(#palette-silver:checked) .card-meta .value,
+  body:has(#palette-silver:checked) .card-meta .exp { color: rgba(0,0,0,0.75); text-shadow: none; }
+  body:has(#palette-silver:checked) .card-meta .label { color: rgba(0,0,0,0.55); }
+
+  /* ── Plan list (step 1) ── */
+  .plan-list { display: flex; flex-direction: column; gap: 10px; }
+  .plan-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04); cursor: pointer; transition: all .16s; }
+  .plan-option:hover { background: rgba(255,255,255,0.06); }
+  .plan-option .radio { width: 20px; height: 20px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.3); flex-shrink: 0; transition: all .16s; }
+  .plan-option .body { flex: 1; min-width: 0; }
+  .plan-option .head { display: flex; align-items: baseline; gap: 8px; }
+  .plan-option .name { font-size: 15px; font-weight: 700; }
+  .plan-option .fee { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.55); letter-spacing: 0.08em; text-transform: uppercase; }
+  .plan-option .tagline { font-size: 12.5px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  body:has(#plan-standard:checked) label[for="plan-standard"],
+  body:has(#plan-plus:checked)     label[for="plan-plus"]     { border-color: rgba(185,122,255,0.7); background: linear-gradient(135deg, rgba(139,61,255,0.18), rgba(139,61,255,0.04)); }
+  body:has(#plan-standard:checked) label[for="plan-standard"] .radio,
+  body:has(#plan-plus:checked)     label[for="plan-plus"]     .radio { border: 6px solid #b97aff; background: #0d0322; }
+
+  /* Perk list */
+  .perks { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .perks li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.78); }
+  .perks .tick { width: 18px; height: 18px; border-radius: 9px; background: rgba(185,122,255,0.18); display: grid; place-items: center; flex-shrink: 0; }
+
+  /* Show/hide perk lists based on plan */
+  .perks { display: none; }
+  body:has(#plan-standard:checked) .perks.standard { display: flex; }
+  body:has(#plan-plus:checked) .perks.plus { display: flex; }
+
+  /* ── Bottom CTA wrapper ── */
+  .bottom { margin-top: auto; padding-top: 14px; }
+
+  /* ── Details form ── */
+  .field { margin-bottom: 12px; }
+  .field .label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+  .field input { width: 100%; height: 50px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 0 14px; color: #fff; font-family: inherit; font-size: 15px; outline: none; transition: border .16s, background .16s; }
+  .field input:focus { border-color: rgba(185,122,255,0.7); background: rgba(255,255,255,0.06); }
+  .field input::placeholder { color: rgba(255,255,255,0.35); }
+
+  .privacy-note { margin-top: 10px; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+  /* ── Customize step ── */
+  .section-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; }
+  .palette-grid { display: flex; gap: 10px; margin-bottom: 18px; }
+  .palette-grid label { flex: 1; height: 56px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; position: relative; transition: all .16s; }
+  .pal-mid    { background: linear-gradient(135deg, #3d1a78 0%, #1d0844 60%, #0d0322 100%); }
+  .pal-silver { background: linear-gradient(135deg, #d8d8e0 0%, #8a8a96 60%, #3a3a44 100%); }
+  .pal-pine   { background: linear-gradient(135deg, #9542fd 0%, #5a23c4 60%, #1c0540 100%); }
+  .pal-noir   { background: linear-gradient(135deg, #1a1a1e 0%, #0c0c10 60%, #000000 100%); }
+
+  .palette-grid label .check { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: #fff; display: none; place-items: center; }
+  body:has(#palette-midnight:checked) label[for="palette-midnight"],
+  body:has(#palette-silver:checked)   label[for="palette-silver"],
+  body:has(#palette-pine:checked)     label[for="palette-pine"],
+  body:has(#palette-noir:checked)     label[for="palette-noir"] {
+    border: 2px solid #fff;
+    outline: 2px solid rgba(185,122,255,0.4);
+    outline-offset: 2px;
+  }
+  body:has(#palette-midnight:checked) label[for="palette-midnight"] .check,
+  body:has(#palette-silver:checked)   label[for="palette-silver"] .check,
+  body:has(#palette-pine:checked)     label[for="palette-pine"] .check,
+  body:has(#palette-noir:checked)     label[for="palette-noir"] .check { display: grid; }
+
+  .pattern-grid { display: flex; gap: 8px; }
+  .pattern-grid label { flex: 1; padding: 10px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center; }
+  body:has(#pattern-glow:checked)  label[for="pattern-glow"],
+  body:has(#pattern-lines:checked) label[for="pattern-lines"],
+  body:has(#pattern-topo:checked)  label[for="pattern-topo"] {
+    border-color: rgba(185,122,255,0.7);
+    background: rgba(139,61,255,0.18);
+  }
+
+  /* ── Reveal step ── */
+  .reveal-card-slot { display: grid; place-items: center; flex: 1; margin: 6px 0; }
+  .reveal-card-slot .card { animation: cardSpin 2.2s cubic-bezier(.22,.61,.36,1) 1, cardWobble 7s ease-in-out 2.2s infinite; }
+  @keyframes cardSpin {
+    0%   { transform: rotateX(-8deg) rotateY(0deg); }
+    100% { transform: rotateX(-8deg) rotateY(540deg); }
+  }
+  /* Replay spin every time step 4 is targeted -- restart by toggling animation via key change is not possible CSS only; just use a one-shot on load */
+
+  .wallet-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .wallet-card .ic { width: 38px; height: 38px; border-radius: 10px; background: rgba(185,122,255,0.18); display: grid; place-items: center; flex-shrink: 0; }
+  .wallet-card .title { font-size: 13.5px; font-weight: 600; }
+  .wallet-card .sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+  .wallet-card .grow { flex: 1; }
+</style>
+<style>/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style></head>
+<body style="">
+<!-- ── Hidden state ── -->
+<input checked="" class="state" id="step-0" name="step" type="radio"/>
+<input class="state" id="step-1" name="step" type="radio"/>
+<input class="state" id="step-2" name="step" type="radio"/>
+<input class="state" id="step-3" name="step" type="radio"/>
+<input class="state" id="step-4" name="step" type="radio"/>
+<input checked="" class="state" id="plan-standard" name="plan" type="radio"/>
+<input class="state" id="plan-plus" name="plan" type="radio"/>
+<input checked="" class="state" id="palette-midnight" name="palette" type="radio"/>
+<input class="state" id="palette-silver" name="palette" type="radio"/>
+<input class="state" id="palette-pine" name="palette" type="radio"/>
+<input class="state" id="palette-noir" name="palette" type="radio"/>
+<input checked="" class="state" id="pattern-glow" name="pattern" type="radio"/>
+<input class="state" id="pattern-lines" name="pattern" type="radio"/>
+<input class="state" id="pattern-topo" name="pattern" type="radio"/>
+<div class="device-wrap">
+<div class="device">
+<div class="screen-shell">
+<!-- iOS status bar -->
+<div class="status-bar">
+<div class="status-time">9:41</div>
+<div class="status-right">
+<!-- signal -->
+<svg fill="none" height="11" viewbox="0 0 18 11" width="18"><rect fill="#fff" height="4" rx="0.5" width="3" x="0" y="7"></rect><rect fill="#fff" height="6" rx="0.5" width="3" x="5" y="5"></rect><rect fill="#fff" height="8" rx="0.5" width="3" x="10" y="3"></rect><rect fill="#fff" height="10" rx="0.5" width="3" x="15" y="1"></rect></svg>
+<!-- wifi -->
+<svg fill="none" height="11" viewbox="0 0 16 11" width="16"><path d="M8 9.5a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z" fill="#fff"></path><path d="M4 6.5A6 6 0 018 5.1a6 6 0 014 1.4M2 4A9 9 0 018 1.6 9 9 0 0114 4" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.2"></path></svg>
+<!-- battery -->
+<svg fill="none" height="12" viewbox="0 0 27 12" width="27"><rect height="11" rx="3" stroke="#fff" stroke-opacity=".6" width="22" x="0.5" y="0.5"></rect><rect fill="#fff" height="8" rx="1.5" width="19" x="2" y="2"></rect><rect fill="#fff" fill-opacity=".6" height="4" rx="1" width="2" x="24" y="4"></rect></svg>
+</div>
+</div>
+<div class="island"></div>
+<!-- Background blobs -->
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="flow">
+<!-- Topbar with progress + back -->
+<div class="topbar" style="font-family: Inter;">
+<label class="back-btn back-to-0" for="step-0">
+<svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<label class="back-btn back-to-1" for="step-1">
+<svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<label class="back-btn back-to-2" for="step-2">
+<svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<label class="back-btn back-to-3" for="step-3">
+<svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<div class="progress">
+<div class="bar bar-1"></div>
+<div class="bar bar-2"></div>
+<div class="bar bar-3"></div>
+<div class="bar bar-4"></div>
+</div>
+<div class="step-count"></div>
+</div>
+<div class="step-area">
+<!-- ── 0. Welcome ── -->
+<section class="step s-welcome" data-screen-label="01 Welcome">
+<div class="welcome-top">
+<div class="logo">
+<div class="logo-mark" style="width: 34px"></div>
+<span class="logo-text" style="font-size: 19px">FlexFund</span>
+</div>
+<label class="signin" for="step-1" style="font-size: 14px;">サインイン</label>
+</div>
+<div>
+<div class="eyebrow" style="font-family: Inter;">はじめまして</div>
+<h1 class="welcome-headline">使う<br/><span class="light">本気で使う。</span></h1>
+<p class="welcome-sub" style="font-size: 16px;">全ての支払いで最大4%還元。 </p><div>手数料不要、90秒以内でセットアップ。</div><p></p>
+</div>
+<div class="welcome-card-slot">
+<div class="card lg">
+<div class="pattern glow"></div>
+<div class="pattern lines"></div>
+<div class="pattern topo"></div>
+<div class="shine"></div>
+<div class="edge-shine"></div>
+<div class="inner-border"></div>
+<div class="card-content">
+<div class="card-row">
+<div class="card-brand">
+<div class="mark"></div>
+<div class="name">FlexFund</div>
+</div>
+<div class="card-accent"></div>
+</div>
+<div class="chip" style="height: 35px;"></div>
+<div class="card-number lg-num" style="">•••• •••• •••• 4274</div>
+<div class="card-meta">
+<div>
+<div class="label" style="">カード保有者</div>
+<div class="value" style="">お名前</div>
+</div>
+<div class="exp-col">
+<div class="label">有効期限</div>
+<div class="exp">12 / 29</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="welcome-foot">
+<label class="primary-btn" for="step-1">
+                カードを取得
+                <svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<div class="legal" style="font-family: Inter; font-weight: 600;">256ビット暗号化</div>
+</div>
+</section>
+<!-- ── 1. Plan ── -->
+<section class="step s-plan" data-screen-label="02 Plan">
+<div class="heading">
+<h2 class="h-title" style="">プランを選択</h2>
+<p class="h-sub" style="">いつでも変更可能、手数料不要。</p>
+</div>
+<div class="card-slot md">
+<div class="card">
+<div class="pattern glow"></div>
+<div class="pattern lines"></div>
+<div class="pattern topo"></div>
+<div class="shine"></div>
+<div class="edge-shine"></div>
+<div class="inner-border"></div>
+<div class="card-content">
+<div class="card-row">
+<div class="card-brand"><div class="mark"></div><div class="name" style="width: 75px">FlexFund</div></div>
+<div class="card-accent"></div>
+</div>
+<div class="chip"></div>
+<div class="card-number">•••• •••• •••• 4274</div>
+<div class="card-meta">
+<div><div class="label">カード保有者</div><div class="value">お名前</div></div>
+<div class="exp-col"><div class="label">有効期限</div><div class="exp">12 / 29</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="plan-list">
+<label class="plan-option" for="plan-standard" style="border-width: 1px;">
+<div class="radio"></div>
+<div class="body">
+<div class="head">
+<div class="name" style="font-size: 18px;">スタンダード</div>
+<div class="fee" style="font-size: 14px;">無料</div>
+</div>
+<div class="tagline" style="font-size: 14px;">全ての支払いに2%還元</div>
+</div>
+</label>
+<label class="plan-option" for="plan-plus">
+<div class="radio"></div>
+<div class="body">
+<div class="head">
+<div class="name" style="font-size: 18px;">FlexFund +</div>
+<div class="fee" style="font-family: Inter;">$8/MO</div>
+</div>
+<div class="tagline" style="font-size: 14px;">飲食は4%、その他は3%</div>
+</div>
+</label>
+</div>
+<ul class="perks standard" style="font-size: 16px; margin: 14px 0px 0px; height: 70px;">
+<li style="font-size: 16px;"><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>年会費無料</li>
+<li style="font-size: 16px;"><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>2%キャッシュバック</li>
+<li style="font-size: 16px;"><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>手数料無料ATM</li>
+</ul>
+<ul class="perks plus">
+<li><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>飲食・旅行は4%</li>
+<li><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>その他全ては3%</li>
+<li><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>優先サポート</li>
+<li><span class="tick"><svg height="10" viewbox="0 0 10 10" width="10"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></span>ラウンジパス（×2）</li>
+</ul>
+<div class="bottom">
+<label class="primary-btn" for="step-2">
+                続ける
+                <svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+</div>
+</section>
+<!-- ── 2. Details ── -->
+<section class="step s-details" data-screen-label="03 Details">
+<div class="heading">
+<h2 class="h-title">誰のためのカード？</h2>
+<p class="h-sub" style="font-size: 16px;">ご自身または扶養家族向けにカードを設定してください。</p>
+</div>
+<div class="card-slot md">
+<div class="card">
+<div class="pattern glow"></div>
+<div class="pattern lines"></div>
+<div class="pattern topo"></div>
+<div class="shine"></div>
+<div class="edge-shine"></div>
+<div class="inner-border"></div>
+<div class="card-content">
+<div class="card-row">
+<div class="card-brand"><div class="mark"></div><div class="name" style="width: 71px">FlexFund</div></div>
+<div class="card-accent"></div>
+</div>
+<div class="chip"></div>
+<div class="card-number">•••• •••• •••• 4274</div>
+<div class="card-meta">
+<div><div class="label">カード保有者</div><div class="value">ALEX RIVERA</div></div>
+<div class="exp-col"><div class="label">有効期限</div><div class="exp">12 / 29</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="field">
+<div class="label" style="font-family: Inter;">名前</div>
+<input maxlength="26" placeholder="Alex Rivera" type="text" value="Alex Rivera"/>
+</div>
+<div class="field">
+<div class="label" style="font-family: Inter;">メール</div>
+<input placeholder="you@email.com" type="email" value="alex@flexfund.com"/>
+</div>
+<div class="privacy-note" style="font-size: 14px;">
+<svg fill="none" height="12" style="margin-top: 2px; flex-shrink: 0; width: 16px; height: 16px;" viewbox="0 0 12 12" width="12">
+<rect height="5" rx="1" stroke="currentColor" stroke-width="1" width="7" x="2.5" y="5"></rect>
+<path d="M4 5V3.5a2 2 0 014 0V5" stroke="currentColor" stroke-linecap="round" stroke-width="1"></path>
+</svg>
+              お客様の情報を第三者に提供することはありません。</div>
+<div class="bottom">
+<label class="primary-btn" for="step-3">
+                続ける
+                
+              </label>
+</div>
+</section>
+<!-- ── 3. Customize ── -->
+<section class="step s-customize" data-screen-label="04 Customize">
+<div class="heading">
+<h2 class="h-title">あなただけの一枚に</h2>
+<p class="h-sub" style="font-size: 15px">仕上げとパターンを選んでください。</p>
+</div>
+<div class="card-slot lg">
+<div class="card lg">
+<div class="pattern glow"></div>
+<div class="pattern lines"></div>
+<div class="pattern topo"></div>
+<div class="shine"></div>
+<div class="edge-shine"></div>
+<div class="inner-border"></div>
+<div class="card-content">
+<div class="card-row">
+<div class="card-brand"><div class="mark"></div><div class="name" style="width: 77px">FlexFund</div></div>
+<div class="card-accent"></div>
+</div>
+<div class="chip"></div>
+<div class="card-number lg-num">•••• •••• •••• 4274</div>
+<div class="card-meta">
+<div><div class="label">カード保有者</div><div class="value">ALEX RIVERA</div></div>
+<div class="exp-col"><div class="label">有効期限</div><div class="exp">12 / 29</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="section-label">仕上げ</div>
+<div class="palette-grid">
+<label class="pal-mid" for="palette-midnight"><div class="check"><svg height="9" viewbox="0 0 10 10" width="9"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#0d0322" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></div></label>
+<label class="pal-silver" for="palette-silver"><div class="check"><svg height="9" viewbox="0 0 10 10" width="9"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#0d0322" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></div></label>
+<label class="pal-pine" for="palette-pine"><div class="check"><svg height="9" viewbox="0 0 10 10" width="9"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#0d0322" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></div></label>
+<label class="pal-noir" for="palette-noir"><div class="check"><svg height="9" viewbox="0 0 10 10" width="9"><path d="M2 5.5l2 2 4-5" fill="none" stroke="#0d0322" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></div></label>
+</div>
+<div class="section-label">パターン</div>
+<div class="pattern-grid">
+<label for="pattern-glow">グロー</label>
+<label for="pattern-lines">ストライプ</label>
+<label for="pattern-topo">ラジウス</label>
+</div>
+<div class="bottom">
+<label class="primary-btn" for="step-4">
+                いい感じ → 続ける
+                
+              </label>
+</div>
+</section>
+<!-- ── 4. Reveal ── -->
+<section class="step s-reveal" data-screen-label="05 Reveal">
+<div class="heading">
+<div class="h-eyebrow" style="font-family: Inter; font-size: 14px">ようこそ</div>
+<h2 class="h-title">FlexFundへようこそ。</h2>
+<p class="h-sub" style="font-size: 16px">物理カードは発送中です。
+3〜5営業日をお待ちください。</p>
+</div>
+<div class="reveal-card-slot">
+<div class="card lg">
+<div class="pattern glow"></div>
+<div class="pattern lines"></div>
+<div class="pattern topo"></div>
+<div class="shine"></div>
+<div class="edge-shine"></div>
+<div class="inner-border"></div>
+<div class="card-content">
+<div class="card-row">
+<div class="card-brand"><div class="mark"></div><div class="name" style="width: 74px">FlexFund</div></div>
+<div class="card-accent"></div>
+</div>
+<div class="chip"></div>
+<div class="card-number lg-num">•••• •••• •••• 4274</div>
+<div class="card-meta">
+<div><div class="label">カード保有者</div><div class="value">ALEX RIVERA</div></div>
+<div class="exp-col"><div class="label">有効期限</div><div class="exp">12 / 29</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="wallet-card">
+<div class="ic">
+<svg fill="none" height="20" viewbox="0 0 20 20" width="20">
+<rect height="10" rx="2" stroke="#b97aff" stroke-width="1.5" width="14" x="3" y="6"></rect>
+<path d="M3 9h14" stroke="#b97aff" stroke-width="1.5"></path>
+</svg>
+</div>
+<div class="grow">
+<div class="title">今すぐ使う</div>
+<div class="sub">Apple WalletでバーチャルカードOK</div>
+</div>
+<svg fill="none" height="16" viewbox="0 0 16 16" width="16"><path d="M6 3l5 5-5 5" stroke="rgba(255,255,255,0.5)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+</div>
+<label class="primary-btn" for="step-0">
+              ウォレットに追加
+              <svg fill="none" height="14" viewbox="0 0 14 14" width="14"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+</label>
+<label class="ghost-btn" for="step-0" style="font-size: 17px">最初からやり直す</label>
+</section>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<title>FlexFund — Spend Intelligence · メトリックグリッド</title>
+<meta content="width=1440" name="viewport"/>
+<style>/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek-ext */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style>
+<style>
+  :root{
+    --ink:#f3f1f9;
+    --ink-2:#dcd7ee;
+    --muted:#9a93b5;
+    --muted-2:#6f6890;
+    --line:#2a2342;
+    --line-2:#3a3258;
+    --bg:#0c0820;
+    --bg-2:#100a26;
+    --card:#16102e;
+    --card-2:#1c1538;
+    --accent-violet:#8b3dff;
+    --accent-violet-2:#b97aff;
+    --accent-blue:#7eb1ff;
+    --accent-green:#54d6a0;
+    --accent-red:#ff7e8e;
+    --accent-amber:#ffc662;
+    --accent-peach:#ffb38a;
+  }
+  /* Light mode override */
+  body:has(#lightmode:checked){
+    --ink:#0b0b0c; --ink-2:#1a1a1d; --muted:#6b6b73; --muted-2:#9a9aa3;
+    --line:#ececef; --line-2:#e3e3e7;
+    --bg:#faf9f6; --bg-2:#ffffff; --card:#ffffff; --card-2:#f6f4ef;
+    --accent-violet:#7a5cf0; --accent-violet-2:#a78bff;
+    --accent-blue:#4d8ef7; --accent-green:#1f9d6c; --accent-red:#d9434f; --accent-amber:#d99a1f; --accent-peach:#e8a878;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em}
+  .state-input{position:absolute;opacity:0;pointer-events:none}
+
+  /* ===== Layout ===== */
+  .app{display:grid;grid-template-columns:64px 1fr;min-height:100vh;background:var(--bg)}
+  .rail{background:var(--bg-2);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:0;height:100vh}
+  .rail-brand{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
+  .rail-brand img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+  .rail a{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:18px;font-weight:500;transition:background .15s ease, color .15s ease;position:relative}
+  .rail a svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor}
+  .rail a svg.fill-icon{fill:currentColor;stroke:none}
+  .rail a:hover{background:var(--card);color:var(--ink)}
+  .rail a.active{background:var(--ink);color:var(--bg)}
+  .rail a .badge{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent-violet);box-shadow:0 0 0 2px var(--bg-2)}
+  .rail-spacer{flex:1}
+  .rail-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+
+  .main{min-width:0;display:flex;flex-direction:column}
+
+  /* ===== Topbar ===== */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--line);background:var(--bg-2);position:sticky;top:0;z-index:30}
+  .topbar-left{display:flex;align-items:baseline;gap:18px}
+  .topbar h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .topbar h1 .accent{background:linear-gradient(135deg,#b97aff 0%,#ffb38a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .topbar-meta{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  .topbar-meta::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent-green);margin-right:8px;box-shadow:0 0 8px var(--accent-green);vertical-align:middle}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13px;color:var(--ink)}
+  .search input{background:transparent;border:0;outline:0;color:var(--ink);width:240px;font-family:inherit;font-size:13px}
+  .search input::placeholder{color:var(--muted-2)}
+  .kbd{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted-2);border:1px solid var(--line-2);padding:1px 5px;border-radius:4px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative}
+  .icon-btn:hover{background:var(--card-2)}
+  .icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--accent-red)}
+  body:has(#lightmode:checked) #iconMoon{display:none}
+  body:has(#lightmode:checked) #iconSun{display:block}
+  #iconSun{display:none}
+
+  /* ===== Page ===== */
+  .page{padding:28px 32px 40px;display:flex;flex-direction:column;gap:24px;background:var(--bg)}
+
+  /* ===== Period bar ===== */
+  .period-bar{display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+  .period-title{display:flex;align-items:baseline;gap:14px;margin-top:4px}
+  .period-title h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.025em}
+  .period-title .pill-live{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.14em;padding:4px 10px;border-radius:999px;background:rgba(84,214,160,.15);color:var(--accent-green);border:1px solid rgba(84,214,160,.3)}
+  .pill-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+  .period-controls{display:flex;gap:6px}
+  .period-controls .btn{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;padding:8px 14px;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:8px;cursor:pointer}
+  .period-controls .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .period-controls .btn:hover:not(.on){background:var(--card-2);color:var(--ink)}
+
+  /* ===== KPI Grid (the centerpiece) ===== */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;min-height:280px;transition:transform .2s ease, border-color .2s ease}
+  .kpi:hover{transform:translateY(-3px);border-color:var(--accent-violet)}
+  .kpi-hero .label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.1em}
+  .kpi-hero .pill{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;margin-top:8px}
+  .pill-up{background:rgba(84,214,160,.15);color:var(--accent-green);border:1px solid rgba(84,214,160,.3)}
+  .pill-down{background:rgba(255,126,142,.15);color:var(--accent-red);border:1px solid rgba(255,126,142,.3)}
+  .pill-neutral{background:rgba(154,147,181,.1);color:var(--muted);border:1px solid var(--line)}
+  .pill-amber{background:rgba(255,198,98,.12);color:var(--accent-amber);border:1px solid rgba(255,198,98,.25)}
+
+  .kpi .figure{font-size:64px;font-weight:700;line-height:.95;letter-spacing:-.035em;font-feature-settings:"tnum" 1}
+  .kpi .figure .small{font-size:32px;color:var(--muted);font-weight:500;margin-left:2px}
+  .kpi-spark{margin-top:auto;height:48px;position:relative}
+  .kpi-spark svg{width:100%;height:100%;display:block}
+
+  .kpi-actions{display:flex;gap:8px;margin-top:12px}
+  .kpi-actions .act{flex:1;font-family:inherit;font-size:12px;font-weight:600;padding:9px 12px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  .kpi-actions .act:hover{background:var(--card-2);border-color:var(--accent-violet)}
+  .kpi-actions .act.primary{background:var(--accent-violet);border-color:var(--accent-violet);color:#fff}
+  .kpi-actions .act.primary:hover{background:#7a2deb;border-color:#7a2deb}
+  .kpi-actions .act .arrow{display:inline-block;transition:transform .15s ease}
+  .kpi-actions .act:hover .arrow{transform:translateX(2px)}
+
+  /* KPI variant accents */
+  .kpi.k-spend{background:linear-gradient(160deg, rgba(139,61,255,.18) 0%, var(--card) 60%)}
+  .kpi.k-ai{background:linear-gradient(160deg, rgba(84,214,160,.12) 0%, var(--card) 60%)}
+  .kpi.k-violations{background:linear-gradient(160deg, rgba(255,126,142,.14) 0%, var(--card) 60%)}
+  .kpi.k-savings{background:linear-gradient(160deg, rgba(255,179,138,.14) 0%, var(--card) 60%)}
+
+  .kpi-bg-glyph{position:absolute;right:-30px;top:-30px;width:180px;height:180px;opacity:.05;pointer-events:none;font-size:200px;font-weight:800;line-height:1}
+
+  /* ===== Action strip ===== */
+  .action-strip{background:linear-gradient(135deg, rgba(139,61,255,.18), rgba(255,179,138,.08));border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .action-strip-left{display:flex;align-items:center;gap:14px}
+  .as-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#b97aff,#8b3dff);display:grid;place-items:center;font-size:22px;flex:none}
+  .as-title{font-size:15px;font-weight:600}
+  .as-sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .action-strip .cta{font-family:inherit;font-size:13px;font-weight:600;padding:10px 18px;border:0;border-radius:10px;background:#fff;color:#0b0b0c;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .action-strip .cta:hover{background:#f3f3f1}
+
+  /* ===== Secondary grid (3 cols below KPIs) ===== */
+  .sec-grid{display:grid;grid-template-columns:1.2fr 1fr 1.4fr;gap:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .panel-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .panel-title .count{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;background:var(--card-2);color:var(--muted);padding:2px 6px;border-radius:5px;letter-spacing:.06em}
+  .panel-head a{font-size:12px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-2)}
+  .panel-head a:hover{color:var(--ink)}
+
+  /* Anomaly list */
+  .anom{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .anom:first-of-type{border-top:0}
+  .anom .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .anom .name{font-size:14px;font-weight:600}
+  .anom .tag{display:inline-block;font-size:12px;padding:2px 7px;border-radius:5px;margin-top:4px;font-weight:500}
+  .anom .meta{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+  .anom .amt{font-size:14px;font-weight:700;font-feature-settings:"tnum" 1}
+  .tag-red{background:rgba(255,126,142,.15);color:var(--accent-red)}
+  .tag-amber{background:rgba(255,198,98,.15);color:var(--accent-amber)}
+  .tag-blue{background:rgba(126,177,255,.15);color:var(--accent-blue)}
+
+  /* Category bars */
+  .cat-row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:10px 0;border-top:1px solid var(--line)}
+  .cat-row:first-of-type{border-top:0;padding-top:0}
+  .cat-row .name{font-size:13px;font-weight:500}
+  .cat-row .amt{font-size:13px;font-weight:700;font-feature-settings:"tnum" 1}
+  .cat-row .bar{grid-column:1/-1;height:5px;background:var(--card-2);border-radius:3px;overflow:hidden}
+  .cat-row .bar i{display:block;height:100%;border-radius:3px}
+  .cat-row .meta{grid-column:1/-1;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+
+  /* Transactions */
+  .tx-row{display:grid;grid-template-columns:32px 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .tx-row:first-of-type{border-top:0}
+  .tx-row .ic{width:32px;height:32px;border-radius:8px;background:var(--card-2);color:var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+  .tx-row .who .name{font-size:14px;font-weight:600}
+  .tx-row .who .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .tx-row .pill{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+  .tx-row .amt{font-size:13px;font-weight:700;font-feature-settings:"tnum" 1;text-align:right;min-width:60px}
+  .tx-row .stat{font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px;letter-spacing:.04em;text-transform:uppercase}
+  .stat-flag{background:rgba(255,126,142,.15);color:var(--accent-red)}
+  .stat-ok{background:rgba(84,214,160,.15);color:var(--accent-green)}
+  .stat-pend{background:rgba(255,198,98,.15);color:var(--accent-amber)}
+</style>
+<style>
+  /* Global Inter override */
+  body, body *, body *::before, body *::after{font-family:'Inter',system-ui,sans-serif !important}
+</style>
+</head>
+<body style="">
+<input class="state-input" id="lightmode" type="checkbox"/>
+<div class="app">
+<!-- Skinny rail -->
+<aside class="rail">
+<div class="rail-brand"><img alt="FlexFund" src="c0c8b62f-5d92-4fa0-a9ad-dfdee9f6fb80"/></div>
+<a class="active" href="#" title="お金">
+<svg stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 21H21M3 18H21M5.82333 3.00037C6.2383 3.36683 6.5 3.90285 6.5 4.5C6.5 5.60457 5.60457 6.5 4.5 6.5C3.90285 6.5 3.36683 6.2383 3.00037 5.82333M5.82333 3.00037C5.94144 3 6.06676 3 6.2 3H17.8C17.9332 3 18.0586 3 18.1767 3.00037M5.82333 3.00037C4.94852 3.00308 4.46895 3.02593 4.09202 3.21799C3.71569 3.40973 3.40973 3.71569 3.21799 4.09202C3.02593 4.46895 3.00308 4.94852 3.00037 5.82333M3.00037 5.82333C3 5.94144 3 6.06676 3 6.2V11.8C3 11.9332 3 12.0586 3.00037 12.1767M3.00037 12.1767C3.36683 11.7617 3.90285 11.5 4.5 11.5C5.60457 11.5 6.5 12.3954 6.5 13.5C6.5 14.0971 6.2383 14.6332 5.82333 14.9996M3.00037 12.1767C3.00308 13.0515 3.02593 13.531 3.21799 13.908C3.40973 14.2843 3.71569 14.5903 4.09202 14.782C4.46895 14.9741 4.94852 14.9969 5.82333 14.9996M5.82333 14.9996C5.94144 15 6.06676 15 6.2 15H17.8C17.9332 15 18.0586 15 18.1767 14.9996M21 12.1771C20.6335 11.7619 20.0973 11.5 19.5 11.5C18.3954 11.5 17.5 12.3954 17.5 13.5C17.5 14.0971 17.7617 14.6332 18.1767 14.9996M21 12.1771C21.0004 12.0589 21 11.9334 21 11.8V6.2C21 6.06676 21 5.94144 20.9996 5.82333M21 12.1771C20.9973 13.0516 20.974 13.5311 20.782 13.908C20.5903 14.2843 20.2843 14.5903 19.908 14.782C19.5311 14.9741 19.0515 14.9969 18.1767 14.9996M20.9996 5.82333C20.6332 6.2383 20.0971 6.5 19.5 6.5C18.3954 6.5 17.5 5.60457 17.5 4.5C17.5 3.90285 17.7617 3.36683 18.1767 3.00037M20.9996 5.82333C20.9969 4.94852 20.9741 4.46895 20.782 4.09202C20.5903 3.71569 20.2843 3.40973 19.908 3.21799C19.5311 3.02593 19.0515 3.00308 18.1767 3.00037M14 9C14 10.1046 13.1046 11 12 11C10.8954 11 10 10.1046 10 9C10 7.89543 10.8954 7 12 7C13.1046 7 14 7.89543 14 9Z"></path></svg>
+</a>
+<a href="#" title="フィルター">
+<svg stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 6H19M21 12H16M21 18H16M7 20V13.5612C7 13.3532 7 13.2492 6.97958 13.1497C6.96147 13.0615 6.93151 12.9761 6.89052 12.8958C6.84431 12.8054 6.77934 12.7242 6.64939 12.5617L3.35061 8.43826C3.22066 8.27583 3.15569 8.19461 3.10948 8.10417C3.06849 8.02393 3.03853 7.93852 3.02042 7.85026C3 7.75078 3 7.64677 3 7.43875V5.6C3 5.03995 3 4.75992 3.10899 4.54601C3.20487 4.35785 3.35785 4.20487 3.54601 4.10899C3.75992 4 4.03995 4 4.6 4H13.4C13.9601 4 14.2401 4 14.454 4.10899C14.6422 4.20487 14.7951 4.35785 14.891 4.54601C15 4.75992 15 5.03995 15 5.6V7.43875C15 7.64677 15 7.75078 14.9796 7.85026C14.9615 7.93852 14.9315 8.02393 14.8905 8.10417C14.8443 8.19461 14.7793 8.27583 14.6494 8.43826L11.3506 12.5617C11.2207 12.7242 11.1557 12.8054 11.1095 12.8958C11.0685 12.9761 11.0385 13.0615 11.0204 13.1497C11 13.2492 11 13.3532 11 13.5612V17L7 20Z"></path></svg>
+</a>
+<a href="#" title="グローブ">
+<svg stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12C21 16.9706 16.9706 21 12 21M21 12C21 7.02944 16.9706 3 12 3M21 12C21 13.6569 16.9706 15 12 15C7.02944 15 3 13.6569 3 12M21 12C21 10.3431 16.9706 9 12 9C7.02944 9 3 10.3431 3 12M12 21C7.02944 21 3 16.9706 3 12M12 21C10.3431 21 9 16.9706 9 12C9 7.02944 10.3431 3 12 3M12 21C13.6569 21 15 16.9706 15 12C15 7.02944 13.6569 3 12 3M3 12C3 7.02944 7.02944 3 12 3"></path></svg>
+</a>
+<a href="#" title="スパークル">
+<svg class="fill-icon" viewbox="0 0 256 256"><path d="M199.77344,125.2334,149.3457,106.6543,130.7666,56.22656a19.9996,19.9996,0,0,0-37.5332,0L74.6543,106.6543,24.22656,125.2334a19.9996,19.9996,0,0,0,0,37.5332L74.6543,181.3457l18.5791,50.42774a19.9996,19.9996,0,0,0,37.5332,0l18.5791-50.42774,50.42774-18.5791a19.9996,19.9996,0,0,0,0-37.5332Zm-60.45606,34.22949a19.97179,19.97179,0,0,0-11.85449,11.85449l.001-.001L112,213.28906,96.53711,171.31738a19.96863,19.96863,0,0,0-11.85352-11.85351L42.71094,144l41.97168-15.46289a19.96863,19.96863,0,0,0,11.85351-11.85352L112,74.71094l15.46289,41.97168a19.96863,19.96863,0,0,0,11.85352,11.85351L181.28906,144ZM140,40a12.0006,12.0006,0,0,1,12-12h12V16a12,12,0,0,1,24,0V28h12a12,12,0,0,1,0,24H188V64a12,12,0,0,1-24,0V52H152A12.0006,12.0006,0,0,1,140,40ZM252,88a12.0006,12.0006,0,0,1-12,12h-4v4a12,12,0,0,1-24,0v-4h-4a12,12,0,0,1,0-24h4V72a12,12,0,0,1,24,0v4h4A12.0006,12.0006,0,0,1,252,88Z"></path></svg>
+<span class="badge"></span>
+</a>
+<a href="#" title="検索">
+<svg class="fill-icon" viewbox="0 0 16 16"><path d="M12.027 9.92L16 13.95 14 16l-4.075-3.976A6.465 6.465 0 0 1 6.5 13C2.91 13 0 10.083 0 6.5 0 2.91 2.917 0 6.5 0 10.09 0 13 2.917 13 6.5a6.463 6.463 0 0 1-.973 3.42zM1.997 6.452c0 2.48 2.014 4.5 4.5 4.5 2.48 0 4.5-2.015 4.5-4.5 0-2.48-2.015-4.5-4.5-4.5-2.48 0-4.5 2.014-4.5 4.5z" fill-rule="evenodd"></path></svg>
+</a>
+<div class="rail-spacer"></div>
+<img alt="Tomonori T." class="rail-avatar" src="3f58b1d4-d2aa-4ca0-a2dc-c0afce3e85b4"/>
+</aside>
+<main class="main">
+<!-- Topbar -->
+<div class="topbar">
+<div class="topbar-left">
+<h1>FlexFund <span class="accent">⚡ Spend Intelligence</span></h1>
+<span class="topbar-meta">AIモニタリング中 · ライブ</span>
+</div>
+<div class="top-actions">
+<div class="search">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+<input placeholder="取引、カード、ベンダーを検索…"/>
+<span class="kbd">⌘K</span>
+</div>
+<label aria-label="Toggle theme" class="icon-btn" for="lightmode">
+<svg fill="none" height="16" id="iconMoon" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+<svg fill="none" height="16" id="iconSun" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+</label>
+<button class="icon-btn">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9zM10 21a2 2 0 004 0"></path></svg>
+<span class="dot"></span>
+</button>
+</div>
+</div>
+<div class="page">
+<!-- Period bar -->
+<div class="period-bar">
+<div>
+<div class="eyebrow">2026年7月 · Acme Inc.</div>
+<div class="period-title">
+<h2>今月の概要</h2>
+<span class="pill-live" style="border-color: rgba(84, 214, 160, 0); background-color: rgba(84, 214, 160, 0)">ライブ · 2分前</span>
+</div>
+</div>
+<div class="period-controls">
+<button class="btn">今日</button>
+<button class="btn">7D</button>
+<button class="btn on">30D</button>
+<button class="btn">QTD</button>
+<button class="btn">カスタム ▾</button>
+</div>
+</div>
+<!-- KPI Grid -->
+<div class="kpi-grid">
+<div class="kpi k-spend">
+<div>
+<div class="label" style="font-size: 20px">月間支出</div>
+<span class="pill pill-up" style="border-style: none; opacity: 1; background-color: rgba(84, 214, 160, 0)">↗ +8% 先月比</span>
+</div>
+<div class="figure" style="font-size: 50px">$12,600</div>
+<div class="kpi-spark">
+<svg preserveaspectratio="none" viewbox="0 0 200 48">
+<defs>
+<lineargradient id="g1" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#b97aff" stop-opacity=".6"></stop>
+<stop offset="100%" stop-color="#b97aff" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,38 C20,34 40,30 60,32 C80,34 100,22 120,18 C140,14 160,16 180,10 L200,8 L200,48 L0,48 Z" fill="url(#g1)"></path>
+<path d="M0,38 C20,34 40,30 60,32 C80,34 100,22 120,18 C140,14 160,16 180,10 L200,8" fill="none" stroke="#b97aff" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="kpi-actions">
+<a class="act" href="#">内訳</a>
+<a class="act primary" href="#">レビュー<span class="arrow">→</span></a>
+</div>
+</div>
+<div class="kpi k-ai">
+<div>
+<div class="label" style="font-size: 19px">AI自動承認済み</div>
+<span class="pill pill-up" style="border-color: rgba(84, 214, 160, 0); background-color: rgba(84, 214, 160, 0)">↗ +6pp 先月比</span>
+</div>
+<div class="figure" style="font-size: 50px">94<span class="small">%</span></div>
+<div class="kpi-spark">
+<svg preserveaspectratio="none" viewbox="0 0 200 48">
+<defs>
+<lineargradient id="g2" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#54d6a0" stop-opacity=".55"></stop>
+<stop offset="100%" stop-color="#54d6a0" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,28 C30,26 50,22 80,20 C110,18 130,14 160,12 C175,11 190,9 200,8 L200,48 L0,48 Z" fill="url(#g2)"></path>
+<path d="M0,28 C30,26 50,22 80,20 C110,18 130,14 160,12 C175,11 190,9 200,8" fill="none" stroke="#54d6a0" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="kpi-actions">
+<a class="act" href="#">ルール</a>
+<a class="act primary" href="#">Miraをトレーニング<span class="arrow">→</span></a>
+</div>
+</div>
+<div class="kpi k-violations" style="font-size: 24px">
+<div style="font-size: 14px;">
+<div class="label" style="font-size: 19px">ポリシー違反</div>
+<span class="pill pill-down" style="font-size: 16px; background-color: rgba(255, 126, 142, 0); border-color: rgba(255, 126, 142, 0)">↘ −2 先月比</span>
+</div>
+<div class="figure" style="font-size: 44px;">3%</div>
+<div class="kpi-spark">
+<svg preserveaspectratio="none" viewbox="0 0 200 48">
+<g>
+<rect fill="#ff7e8e" height="26" opacity=".4" rx="2" width="16" x="2" y="22"></rect>
+<rect fill="#ff7e8e" height="30" opacity=".5" rx="2" width="16" x="24" y="18"></rect>
+<rect fill="#ff7e8e" height="26" opacity=".45" rx="2" width="16" x="46" y="22"></rect>
+<rect fill="#ff7e8e" height="34" opacity=".55" rx="2" width="16" x="68" y="14"></rect>
+<rect fill="#ff7e8e" height="28" opacity=".5" rx="2" width="16" x="90" y="20"></rect>
+<rect fill="#ff7e8e" height="24" opacity=".45" rx="2" width="16" x="112" y="24"></rect>
+<rect fill="#ff7e8e" height="28" opacity=".5" rx="2" width="16" x="134" y="20"></rect>
+<rect fill="#ff7e8e" height="22" opacity=".45" rx="2" width="16" x="156" y="26"></rect>
+<rect fill="#ff7e8e" height="16" rx="2" width="16" x="178" y="32"></rect>
+</g>
+</svg>
+</div>
+<div class="kpi-actions">
+<a class="act" href="#">監査</a>
+<a class="act primary" href="#">全て解決<span class="arrow">→</span></a>
+</div>
+</div>
+<div class="kpi k-savings">
+<div>
+<div class="label" style="font-size: 20px">スマートルール節約額</div>
+<span class="pill pill-up" style="background-color: rgba(84, 214, 160, 0); border-color: rgba(84, 214, 160, 0)">↗ +$320 先月比</span>
+</div>
+<div class="figure" style="font-size: 5px">$1,840</div>
+<div class="kpi-spark">
+<svg preserveaspectratio="none" viewbox="0 0 200 48">
+<defs>
+<lineargradient id="g4" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ffb38a" stop-opacity=".55"></stop>
+<stop offset="100%" stop-color="#ffb38a" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,42 C30,40 60,34 90,28 C120,22 150,16 180,8 L200,6 L200,48 L0,48 Z" fill="url(#g4)"></path>
+<path d="M0,42 C30,40 60,34 90,28 C120,22 150,16 180,8 L200,6" fill="none" stroke="#ffb38a" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="kpi-actions">
+<a class="act" href="#">レポート</a>
+<a class="act primary" href="#">さらに最適化<span class="arrow">→</span></a>
+</div>
+</div>
+</div>
+<!-- Action strip -->
+<div class="action-strip">
+<div class="action-strip-left">
+<div class="as-icon">⚡</div>
+<div>
+<div class="as-title">Miraが3件の異常と6件の最適化機会を発見</div>
+<div class="as-sub">推奨を承認すると追加$2,140の節約が見込まれます</div>
+</div>
+</div>
+<button class="cta">今すぐレビュー <span>→</span></button>
+</div>
+<!-- Secondary 3-column -->
+<div class="sec-grid">
+<!-- Anomalies -->
+<div class="panel">
+<div class="panel-head">
+<div class="panel-title" style="font-size: 15px">AI異常フィード <span class="count">3件アクティブ</span></div>
+<a href="#">全て見る</a>
+</div>
+<div class="anom">
+<span class="dot" style="background:var(--accent-red)"></span>
+<div>
+<div class="name">Bear AI</div>
+<span class="tag tag-red">異常なSaaS料金</span>
+<div class="meta">通常の11.7倍 · 2時間前</div>
+</div>
+<div class="amt" style="font-size: 17px">$340</div>
+</div>
+<div class="anom">
+<span class="dot" style="background:var(--accent-amber)"></span>
+<div>
+<div class="name">Uber</div>
+<span class="tag tag-amber">深夜の交通費</span>
+<div class="meta">ポリシー外 · 5時間前</div>
+</div>
+<div class="amt" style="font-size: 16px">$94</div>
+</div>
+<div class="anom">
+<span class="dot" style="background:var(--accent-blue)"></span>
+<div>
+<div class="name">Runway AI</div>
+<span class="tag tag-blue">新規ベンダー検知</span>
+<div class="meta">要対応 · 昨日</div>
+</div>
+<div class="amt" style="font-size: 16px">$199</div>
+</div>
+</div>
+<!-- Categories -->
+<div class="panel">
+<div class="panel-head">
+<div class="panel-title" style="font-size: 16px">カテゴリ別支出</div>
+<a href="#">5月</a>
+</div>
+<div class="cat-row">
+<div class="name">SaaS &amp; ソフトウェア</div>
+<div class="amt" style="font-size: 16px">$4,820</div>
+<div class="bar"><i style="width:72%;background:linear-gradient(90deg,#b97aff,#8b3dff)"></i></div>
+<div class="meta">合計の38% · +12% MoM</div>
+</div>
+<div class="cat-row">
+<div class="name">旅行・交通費</div>
+<div class="amt" style="font-size: 16px">$3,140</div>
+<div class="bar"><i style="width:48%;background:linear-gradient(90deg,#7eb1ff,#4d8ef7)"></i></div>
+<div class="meta">合計の25% · −4% MoM</div>
+</div>
+<div class="cat-row">
+<div class="name">食事・エンターテインメント</div>
+<div class="amt" style="font-size: 16px">$2,610</div>
+<div class="bar"><i style="width:38%;background:linear-gradient(90deg,#ffb38a,#ff8a5a)"></i></div>
+<div class="meta">合計の21% · +6% MoM</div>
+</div>
+<div class="cat-row">
+<div class="name">その他</div>
+<div class="amt" style="font-size: 16px">$2,030</div>
+<div class="bar"><i style="width:30%;background:var(--line-2)"></i></div>
+<div class="meta">合計の16% · ±0% MoM</div>
+</div>
+</div>
+<!-- Transactions -->
+<div class="panel">
+<div class="panel-head">
+<div class="panel-title" style="font-size: 15px">最近の取引 <span class="count">6</span></div>
+<a href="#">フィルター</a>
+</div>
+<div class="tx-row">
+<div class="ic" style="">1</div>
+<div class="who"><div class="name">Bear AI</div><div class="sub">Sam Torres</div></div>
+<div class="pill">SaaS</div>
+<div class="amt" style="font-size: 16px">$340</div>
+<div class="stat stat-flag" style="grid-column:1/-1;justify-self:start;margin-top:-4px;margin-left:44px">フラグあり</div>
+</div>
+<div class="tx-row">
+<div class="ic" style="">2</div>
+<div class="who"><div class="name">Delta Airlines</div><div class="sub">Maya Chen</div></div>
+<div class="pill">旅行</div>
+<div class="amt" style="font-size: 16px">$612</div>
+</div>
+<div class="tx-row">
+<div class="ic" style="">3</div>
+<div class="who"><div class="name">WayMo</div><div class="sub">Dev Patel</div></div>
+<div class="pill">交通費</div>
+<div class="amt" style="font-size: 16px">$38.50</div>
+</div>
+<div class="tx-row">
+<div class="ic" style="">4</div>
+<div class="who"><div class="name">Gianni Inc</div><div class="sub">Aiko Y.</div></div>
+<div class="pill">SaaS</div>
+<div class="amt" style="font-size: 16px">$45</div>
+</div>
+<div class="tx-row">
+<div class="ic" style="">5</div>
+<div class="who"><div class="name">Runway AI</div><div class="sub">Jonas R.</div></div>
+<div class="pill">SaaS</div>
+<div class="amt" style="font-size: 15px">$199</div>
+<div class="stat stat-pend" style="grid-column:1/-1;justify-self:start;margin-top:-4px;margin-left:44px">レビュー</div>
+</div>
+<div class="tx-row">
+<div class="ic" style="">6</div>
+<div class="who"><div class="name">Bohemian</div><div class="sub">Dawson D.</div></div>
+<div class="pill">エンターテインメント</div>
+<div class="amt" style="font-size: 16px">$96</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
